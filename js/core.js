@@ -33,7 +33,8 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 const mixC=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)],rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
 
 // ---------- terrain shape ----------
-function groundY(x){
+let ARENA=null; // 한 화면 대전 경기장 (arena.js)
+function groundY(x){if(ARENA)return arenaGY(x);
   let h=Math.sin(x*0.0021)*12+Math.sin(x*0.0053+1.7)*6+20;
   const m=Math.sin(x*0.00043+0.5)*0.62+Math.sin(x*0.00119+2.1)*0.38;
   if(m>0.3){const t=(m-0.3)/0.7;h+=t*t*(3-2*t)*240*(0.75+0.25*Math.sin(x*0.0037));}

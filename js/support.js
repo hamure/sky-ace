@@ -2,7 +2,7 @@
 'use strict';
 // ---------- 급유기: 뒤로 늘어진 바스켓에 기수를 2초간 대면 수리 + 불릿타임 충전 ----------
 const TANKER_MAP={'#6e7652':'#e4e8ee','#4b5139':'#5f7d9e'};
-function spawnTanker(){addEnt(new Tanker());toast('급유기 도착 — 뒤에 늘어진 바스켓에 기수를 2초간 대면 수리·충전','good');
+function spawnTanker(){if(S.vs&&S.vs.items===false)return;addEnt(new Tanker());toast('급유기 도착 — 뒤에 늘어진 바스켓에 기수를 2초간 대면 수리·충전','good');
   radio('tank',pick(['펠리컨 도착! 뒤쪽 바스켓에 기수를 2초간 대.','급유 지원 왔다. 속도 맞추고 바스켓에 붙어.']),null,0,1);}
 class Tanker{
   constructor(){const pl=player,dir=Math.cos(pl.angle)>=0?1:-1;
@@ -112,6 +112,7 @@ function drawHints(ctx){
   const g=gunner;
   if(g&&S.two&&g.state==='ride'&&g.sj&&!g.sj.dead){const e=g.sj,sx=e.x-camX,sy=e.y-camY;ctx.strokeStyle='#5df2ff';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(sx,sy,34,0,6.283);ctx.stroke();ctx.setLineDash([]);label(ctx,'2P ↑ 뛰어 옮겨 타기',sx,sy-50,'#5df2ff');}
   if(g&&S.two&&g.state==='pilot'&&pilot&&pilot.alive&&pilot!==g.pl&&dist(g.x,g.y,pilot.x,pilot.y)<340){const sx=pilot.x-camX,sy=pilot.y-camY;label(ctx,'2P ↑ 1P에게 돌아가기',sx,sy-46,'#5df2ff');}
+  if(ARENA&&S.vs)arenaDraw(ctx);
   if(S.spot>0&&p&&p.alive&&frame%20<14){label(ctx,'포착됨!',p.x-camX,p.y-camY+42,'#ff4d3d');}
   const B=S.boss;if(B&&B.rage&&B.state==='fly'){const a=0.18+0.12*Math.sin(frame*0.15),cx=viewW/2,cy=viewH/2,vg=ctx.createRadialGradient(cx,cy,Math.min(viewW,viewH)*0.35,cx,cy,Math.hypot(cx,cy));
     vg.addColorStop(0,'rgba(229,57,43,0)');vg.addColorStop(1,`rgba(229,57,43,${a.toFixed(3)})`);ctx.fillStyle=vg;ctx.fillRect(0,0,viewW,viewH);}}

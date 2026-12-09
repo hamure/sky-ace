@@ -13,7 +13,8 @@ const keys={},press={},touch={x:0,y:0,fire:false,sp:false},mouse={x:0,y:0,on:fal
 
 function addObj(o,z){o.z=z;canvas.add(o);needSort=true;return o;}
 function killObj(o){if(o){o.__dead=true;deadObjs=true;}}
-function addEnt(e){ents.push(e);if(e.mine&&e.owner===undefined&&e.kind!=='player')e.owner=OWNER;if(S.vs&&e.mine&&e.body&&e.body.collisionFilter.category===CAT.PBULLET)e.body.collisionFilter.mask|=CAT.PLAYER;if(e.isTarget&&typeof e.hp==='number'&&!e._hs){e._hs=1;const m=DF().hp;e.hp=Math.max(1,Math.round(e.hp*m));if(e.maxHp)e.maxHp=Math.max(1,Math.round(e.maxHp*m));}if(e.body){e.body.plugin.ent=e;Composite.add(engine.world,e.body);}
+function addEnt(e){if(S.vs&&S.vs.items===false&&(e.kind==='item'||e.kind==='crate')){e.dead=true;return e;} /* 대전 아이템 끔 */
+  ents.push(e);if(e.mine&&e.owner===undefined&&e.kind!=='player')e.owner=OWNER;if(S.vs&&e.mine&&e.body&&e.body.collisionFilter.category===CAT.PBULLET)e.body.collisionFilter.mask|=CAT.PLAYER;if(e.isTarget&&typeof e.hp==='number'&&!e._hs){e._hs=1;const m=DF().hp;e.hp=Math.max(1,Math.round(e.hp*m));if(e.maxHp)e.maxHp=Math.max(1,Math.round(e.maxHp*m));}if(e.body){e.body.plugin.ent=e;Composite.add(engine.world,e.body);}
   if(e.obj&&!e.obj.canvas)addObj(e.obj,e.z??Z.ENEMY);if(e.extra)for(const [o,z] of e.extra)addObj(o,z);return e;}
 function reap(){let n=0;
   for(const e of ents)if(e.dead&&!e._gone){e._gone=true;n++;if(e.body)Composite.remove(engine.world,e.body);killObj(e.obj);if(e.extra)for(const [o] of e.extra)killObj(o);}
@@ -38,7 +39,7 @@ function hit(a,b){
     case 'trooper':case 'crate':if(T)a.land();else if(a.kind==='crate'&&(b.kind==='player'||b===player))a.pick(b);break;
     case 'item':if(b.kind==='player'||b===player)a.pick(b);break;
     case 'shrap':if(b.kind==='player'||b===player){b.damage(8,'shrap');a.dead=true;spark(a.x,a.y,'#ffb347');}else if(T){a.dead=true;dust(a.x,a.y,2);}break;
-    case 'ptshell':if(b.isTarget||T)a.boom();break;
+    case 'ptshell':if(b.isTarget||T||vsFoe(a.owner,b))a.boom();break;
     case 'etshell':if(b.kind==='player'||b===player||T)a.boom();break;
     case 'enemy':if(T&&a.isPlane)a.hurt(999,false);break;
     case 'player':if(b.isPlane&&a.alive&&!b.stun&&!a.perch){a.damage(b.big?30:22,'ram');b.hurt(b.big?45:999,true);}else if(b.kind==='bosshull'&&a.alive)a.damage(25,'ram');break;

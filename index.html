@@ -161,7 +161,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#5aa9f0;color:var(--in
 #hP2v .bar{position:relative;height:18px;margin-top:5px;background:#2b3222;border-radius:5px;overflow:hidden}#hP2v .bar i{display:block;height:100%;width:0;background:#7bd148}#v2Sp i{background:#f2c230!important}
 #hP2v .bar span{position:absolute;left:8px;top:0;font-size:12px;font-weight:700;line-height:18px;color:#1a1f14;text-shadow:0 0 2px rgba(255,255,255,.6)}
 #lvsOpt{align-items:center;gap:8px;flex-wrap:wrap}#lvsOpt select{background:#2a3220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
-#cvR{display:none;position:absolute;top:0;left:50%;width:50%!important;height:100%!important}.vsnet #cvOut{width:min(260px,30vw)!important;height:auto!important}.vsl.playing #cvR{display:block}.vsl.playing #c{border-right:4px solid #1b2214;box-sizing:border-box}
+#cvR,.vsa #cvR{display:none;position:absolute;top:0;left:50%;width:50%!important;height:100%!important}.vsnet #cvOut{width:min(260px,30vw)!important;height:auto!important}.vsl.playing:not(.vsa) #cvR{display:block}.vsl.playing:not(.vsa) #c{border-right:4px solid #1b2214;box-sizing:border-box}
 #medals{background:rgba(8,12,6,.72)}.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.med{background:#252b1d;border-radius:10px;padding:8px 10px;color:#9a9888}.med:not(.on) i{color:#8a8a80}.med:not(.on) small{color:#8a8a80}.med.on{opacity:1;background:#3a3a1e;box-shadow:inset 0 0 0 1px rgba(255,215,0,.45)}
 .med i{font-style:normal;font-size:12px;font-weight:700;color:#ffd700;display:inline-block;margin-right:6px}.med b{font-size:14px}.med small{display:block;font-size:12px;color:var(--dim);line-height:1.35;margin-top:2px}
 .swb{width:22px;height:14px;border-radius:4px;vertical-align:-2px}.sh{margin:16px 0 8px;font:400 19px "Black Han Sans",sans-serif;color:var(--yel)}
@@ -213,8 +213,8 @@ table.rk{width:100%;border-collapse:collapse;font-size:14px}.rk th,.rk td{paddin
   <div class="card">
     <div class="ttl"><h1 class="disp">SKY ACE</h1><span class="disp">창공의 에이스</span></div>
     <p class="lead" id="loadMsg">전투기를 고르고 출격하세요. 40초마다 웨이브가 오르고, 웨이브 4부터 거대 보스기가 나타납니다.</p>
-    <div class="modes"><button class="md on" id="mode1" type="button">1인용</button><button class="md" id="mode2" type="button">2인용 · 조종사 + 스틱맨 사수</button><button class="md" id="modeDuel" type="button">로컬 1:1 대전</button><button class="md" id="modeRace" type="button">로컬 AI 격추 경쟁</button><button class="md" id="rushBtn" type="button" aria-pressed="false">보스 바로 만나기</button><button class="md" id="netBtn" type="button">온라인 2인용</button></div>
-    <div class="modes hidden" id="lvsOpt"><span class="note" id="lvsT1">먼저</span><span id="lvsVals"></span><label class="note" for="p2Plane">2P 기체</label><select id="p2Plane" aria-label="2P 기체"></select><span class="note">화면이 좌우 2개로 나뉘어요 · 1P: A·D·W·S + Space·Shift / 2P: 방향키 + Enter·오른쪽 Shift</span></div>
+    <div class="modes"><button class="md on" id="mode1" type="button">1인용</button><button class="md" id="mode2" type="button">2인용 · 조종사 + 스틱맨 사수</button><button class="md" id="modeDuel" type="button">로컬 1:1 대전</button><button class="md" id="modeRace" type="button">로컬 AI 격추 경쟁</button><button class="md" id="modeArena" type="button">로컬 한 화면 대전</button><button class="md" id="rushBtn" type="button" aria-pressed="false">보스 바로 만나기</button><button class="md" id="netBtn" type="button">온라인 2인용</button></div>
+    <div class="modes hidden" id="lvsOpt"><span class="note" id="lvsT1">먼저</span><span id="lvsVals"></span><button type="button" class="md" id="lItems" aria-pressed="true">아이템 켬</button><label class="note" for="p2Plane">2P 기체</label><select id="p2Plane" aria-label="2P 기체"></select><span class="note" id="lvsNote">화면이 좌우 2개로 나뉘어요 · 1P: A·D·W·S + Space·Shift / 2P: 방향키 + Enter·오른쪽 Shift</span></div>
     <div class="dl" id="diffRow"><span>난이도</span><button class="md" type="button" data-d="easy">쉬움</button><button class="md on" type="button" data-d="normal">보통</button><button class="md" type="button" data-d="hard">어려움</button><span id="diffNote"></span></div>
     <div id="planes"></div>
     <div class="keys" id="keys1">
@@ -270,6 +270,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:14px}.rk th,.rk td{paddin
       <div class="modes" id="netModes"><button class="md on" type="button" data-m="coop">협동</button><button class="md" type="button" data-m="race">AI 격추 경쟁</button><button class="md" type="button" data-m="duel">1:1 대전</button></div>
       <div class="modes hidden" id="netRace"><span class="note">제한 시간</span><button class="md" type="button" data-v="120">2분</button><button class="md" type="button" data-v="180">3분</button><button class="md" type="button" data-v="300">5분</button><button class="md" type="button" data-v="600">10분</button></div>
       <div class="modes hidden" id="netDuel"><span class="note">먼저</span><button class="md" type="button" data-v="2">2번</button><button class="md" type="button" data-v="5">5번</button><button class="md" type="button" data-v="10">10번</button><span class="note">격추하면 승리</span></div>
+      <div class="modes hidden" id="netItemsRow"><button class="md on" type="button" id="netItems" aria-pressed="true">아이템 켬</button></div>
       <p class="note" id="netModeNote"></p></div>
     <div class="row"><button class="go" id="netHost" type="button">방 만들기 (1P)</button></div>
     <div id="netHostBox" class="hidden"><small class="lead">방 코드</small><div id="netCodeBig" class="disp"></div></div>
@@ -331,6 +332,7 @@ body.paused #touch{display:none!important}
 <script src="js/music.js"></script>
 <script src="js/keys.js"></script>
 <script src="js/vs.js"></script>
+<script src="js/arena.js"></script>
 <script src="js/net.js"></script>
 <script src="js/patchnotes.js"></script>
 <script src="js/ui.js"></script>

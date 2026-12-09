@@ -3,7 +3,7 @@
 // 참가자(2P)는 스틱맨 사수 입력(키·조준·사격)만 보낸다. 끊기면 같은 코드로 다시 들어올 수 있다.
 'use strict';
 const PEER_LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const NET={mode:'coop',target:5,limit:180,rin:{},rival:null,gpl:'hawk',info:'',host:false,guest:false,peer:null,conn:null,call:null,code:'',ok:false,last:0,rtt:0,hudT:0,prev:{},retry:0,retryT:0,inK:{},inJ:0,inD:0,inTs:0};
+const NET={items:true,mode:'coop',target:5,limit:180,rin:{},rival:null,gpl:'hawk',info:'',host:false,guest:false,peer:null,conn:null,call:null,code:'',ok:false,last:0,rtt:0,hudT:0,prev:{},retry:0,retryT:0,inK:{},inJ:0,inD:0,inTs:0};
 const NET_ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
 // ?peer=호스트:포트/경로 로 자체 PeerJS 서버를 쓸 수 있다 (기본은 PeerJS 공개 서버)
 function peerOpts(){const q=new URLSearchParams(location.search).get('peer'),o={debug:0,config:NET_ICE};
@@ -127,12 +127,13 @@ function netLeave(){try{NET.peer&&NET.peer.destroy();}catch(e){}location.reload(
 $('netBtn').onclick=()=>{$('net').classList.remove('hidden');$('netHostBox').classList.toggle('hidden',!NET.host||!NET.code);netMsg(NET.host?(NET.ok?'2P 연결됨 — 기체를 고르고 출격하세요.':'친구가 들어오기를 기다리는 중...'):'');$('netClose').focus({preventScroll:true});};
 function netModeUI(){document.querySelectorAll('#netModes .md').forEach(b=>b.classList.toggle('on',b.dataset.m===NET.mode));
   document.querySelectorAll('#netRace .md').forEach(b=>b.classList.toggle('on',+b.dataset.v===NET.limit));document.querySelectorAll('#netDuel .md').forEach(b=>b.classList.toggle('on',+b.dataset.v===NET.target));
-  $('netRace').classList.toggle('hidden',NET.mode!=='race');$('netDuel').classList.toggle('hidden',NET.mode!=='duel');
+  $('netRace').classList.toggle('hidden',NET.mode!=='race');$('netItemsRow').classList.toggle('hidden',NET.mode==='coop');$('netItems').classList.toggle('on',NET.items);$('netItems').textContent=NET.items?'아이템 켬':'아이템 끔';$('netItems').setAttribute('aria-pressed',String(NET.items));$('netDuel').classList.toggle('hidden',NET.mode!=='duel');
   $('netModeNote').textContent=NET.mode==='coop'?'방장은 조종사, 참가자는 비행기 위 스틱맨 사수. 끝없이 이어지는 협동이에요.':NET.mode==='race'?'각자 자기 기체로 날며 제한 시간 안에 AI 적을 더 많이 격추한 쪽이 이겨요. 서로 쏠 수도 있고, 상대를 떨어뜨리면 격추 +1.':'적 AI 없이 둘만 싸워요. 정한 횟수를 먼저 격추하면 승리. 떨어지면 3초 뒤 다시 출격.';
   if(NET.host)setMode(NET.mode==='coop');}
 document.querySelectorAll('#netModes .md').forEach(b=>b.onclick=()=>{NET.mode=b.dataset.m;netModeUI();});
 document.querySelectorAll('#netRace .md').forEach(b=>b.onclick=()=>{NET.limit=+b.dataset.v;netModeUI();});
 document.querySelectorAll('#netDuel .md').forEach(b=>b.onclick=()=>{NET.target=+b.dataset.v;netModeUI();});
+$('netItems').onclick=()=>{NET.items=!NET.items;netModeUI();};
 netModeUI();
 $('netHost').onclick=netHost;$('netJoin').onclick=netJoin;$('netCode').addEventListener('keydown',e=>{if(e.code==='Enter'){e.preventDefault();netJoin();}});
 $('netClose').onclick=()=>$('net').classList.add('hidden');$('netEnd').onclick=netLeave;$('netExit').onclick=netLeave;

@@ -2,7 +2,7 @@
 'use strict';
 // ---------- entities ----------
 function rollStep(e){const c=Math.cos(e.angle),t=c<-0.12?-1:c>0.12?1:(e.roll<0?-1:1);e.roll=clamp(e.roll+clamp(t-e.roll,-0.14,0.14),-1,1);if(e.roll===0)e.roll=t*0.01;}
-function syncPlane(e){const o=e.obj,r=e.roll;o.left=e.x;o.top=e.y;o.angle=e.angle*DEG;o.flipY=r<0;o.scaleY=Math.max(0.06,Math.abs(r));o.opacity=e.flash>0?0.45:1;}
+function syncPlane(e){const o=e.obj,r=e.roll,k=e.sc||1;o.left=e.x;o.top=e.y;o.angle=e.angle*DEG;o.flipY=r<0;o.scaleX=k;o.scaleY=Math.max(0.06,Math.abs(r))*k;o.opacity=e.flash>0?0.45:1;}
 class Shot{
   constructor(x,y,vx,vy,team,dmg,style,life){
     Object.assign(this,{kind:team==='p'?'pshot':'eshot',mine:team==='p',x,y,vx,vy,dmg,life,angle:Math.atan2(vy,vx),z:Z.SHOT,cull:40,kinematic:true,noRot:true});
@@ -25,7 +25,8 @@ class Player{
   constructor(spec,o={}){
     Object.assign(this,{kind:'player',mine:true,spec,x:o.x??camX+viewW/2,y:o.y??-520,angle:o.angle??0,speed:spec.speed*(o.x!=null?0.75:1),vx:0,vy:0,hp:Math.max(1,Math.round(spec.hp*(o.hpFrac??1))),alive:true,fireCD:0,spCD:0,boostT:0,inv:90,stalled:false,gHit:0,jolt:0,bombQ:0,flash:0,roll:Math.cos(o.angle??0)<0?-1:1,pa:o.angle??0,dA:0,z:Z.PLAYER,kinematic:true,cull:200});
     this.obj=spec.build();if(!o.noSkin)applySkin(this.obj,spec);if(S.vs){this.side=0;this.ind='#5df2ff';}
-    this.body=Bodies.rectangle(this.x,this.y,spec.hit[0],spec.hit[1],{isSensor:true,frictionAir:0,collisionFilter:filt('PLAYER')});if(S.vs)this.body.collisionFilter.mask|=CAT.PBULLET;
+    if(S.vs&&S.vs.arena){this.sc=ARENA_PLANE_SCALE;this.spdK=0.8;} /* 한 화면 대전: 비행기 절반 크기 */
+    this.body=Bodies.rectangle(this.x,this.y,spec.hit[0]*(this.sc||1),spec.hit[1]*(this.sc||1),{isSensor:true,frictionAir:0,collisionFilter:filt('PLAYER')});if(S.vs)this.body.collisionFilter.mask|=CAT.PBULLET;
     if(spec.flame){this.flame=E(0,0,12,4,'#ffb347',{objectCaching:false});this.extra=[[this.flame,Z.PLAYER-0.1]];}
   }
   ctl(){return{l:keys.l,r:keys.r,u:keys.u,d:keys.d,f:keys.f||touch.fire,s:keys.s||touch.sp,tx:touch.x,ty:touch.y};}
@@ -50,7 +51,7 @@ class Player{
         if(Math.abs(rot)>0.15)this.angle=wrapA(this.angle+rot*turn);} // ← 반시계 / → 시계 방향으로 누르는 동안 계속 회전
       if(wt.jitter){this.angle=wrapA(this.angle+(Math.sin(frame*0.11)*0.012+(Math.random()-0.5)*0.035)*D);if(Math.random()<0.025){this.jolt=rand(-3.2,3.2);if(main)gunnerJolt(6);}}
       const thin=clamp((alt-WARN_ALT)/(STALL_ALT-WARN_ALT),0,1),thrF=thr>0.25?1.3:thr<-0.25?0.62:1;
-      let ts=sp.speed*thrF*(1-0.5*thin)*wt.speed*(this.boostT>0?1.75:1)*this.machF()+Math.sin(this.angle)*sp.speed*0.35;
+      let ts=(this.spdK||1)*sp.speed*thrF*(1-0.5*thin)*wt.speed*(this.boostT>0?1.75:1)*this.machF()+Math.sin(this.angle)*sp.speed*0.35;
       this.speed+=(ts-this.speed)*(this.sonic?0.09:0.05)*D;if(this.speed<1.6)this.speed=1.6;
       this.vx=Math.cos(this.angle)*this.speed;this.vy=Math.sin(this.angle)*this.speed;
     }
@@ -76,7 +77,7 @@ class Player{
     else{s.wt+=D;if(s.wt>=5){s.wt=0;addEnt(new Wake(this.x-c*34,this.y-si*34,this.angle));}
       if(frame%2===0)particle(this.x-c*40,this.y-si*40,{r:4,c:'#ffffff',life:16,s1:2.5,a:0.55});
       if(s.t>=SET.snDur*60){this.sonic=null;toast('초음속 종료');}}}
-  shoot(){const s=this.spec,c=Math.cos(this.angle),si=Math.sin(this.angle),nx=this.x+c*s.nose,ny=this.y+si*s.nose;
+  shoot(){const s=this.spec,c=Math.cos(this.angle),si=Math.sin(this.angle),nk=s.nose*(this.sc||1),nx=this.x+c*nk,ny=this.y+si*nk;
     const fire=(x,y,a)=>addEnt(new Shot(x,y,Math.cos(a)*s.bspd+this.vx,Math.sin(a)*s.bspd+this.vy,'p',s.bdmg,s.gun==='cannon'?'shell':'tracer',55));
     if(s.gun==='twin')for(const k of [-5,5])fire(nx-si*k,ny+c*k,this.angle+rand(-0.015,0.015));
     else fire(nx,ny,this.angle+rand(-0.03,0.03));
