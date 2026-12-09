@@ -101,6 +101,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#5aa9f0;color:var(--in
     <div id="itemT">아이템: 없음</div>
   </div>
   <div class="pnl hidden" id="hP2"><div class="p2n disp">2P 사수<small id="p2S">탑승 중</small></div><div class="bar" id="gripBar"><i></i><span id="gripT">균형 100</span></div></div>
+  <div class="pnl" id="hP2v"><div id="v2Name" class="disp">2P</div><div class="bar"><i id="v2Hp"></i><span id="v2HpT"></span></div><div class="bar" id="v2Sp"><i></i><span id="v2SpT"></span></div></div>
   <div class="pnl" id="hTC"><div id="hScore" class="disp">0</div><div id="hSub">웨이브 1 · 0:00 · 격추 0</div><div id="combo" class="hidden"><b id="cbN">0</b>콤보<em id="cbM">×1</em><div class="cbb"><i id="cbBar"></i></div></div></div>
   <div class="pnl" id="hTR"><div id="wName">맑음</div><div id="wBar"><i></i></div></div>
   <div class="pnl" id="hMs"><div class="msT">이번 판 임무</div><ul class="msl" id="msList"></ul></div>
@@ -145,15 +146,20 @@ html,body{height:100%;margin:0;overflow:hidden;background:#5aa9f0;color:var(--in
 .pnt{display:flex;gap:6px;align-items:baseline;font-size:12px}.pnt b{color:var(--yel)}.pnt span{color:var(--ink);font-weight:700}.pnt em{font-style:normal;color:var(--dim);margin-left:auto}
 .pnn{font-size:13px;font-weight:700;margin:2px 0}#pnList ul{margin:2px 0 0;padding-left:16px;font-size:12px;color:#d9d6c8;line-height:1.45}
 @media (max-width:1260px){#menu{padding-top:74px}}
-@media (max-width:700px){.vs #cvOut,.netguest.vs #netPip{top:auto;bottom:200px;width:150px}.vs #cvOutL,.netguest.vs #netPipL{top:auto;bottom:304px}}
+@media (max-width:700px){.vsnet #cvOut,.netguest.vs #netPip{top:auto;bottom:200px;width:150px}.vsnet #cvOutL,.netguest.vs #netPipL{top:auto;bottom:304px}}
 #keybar{left:50%;bottom:6px;transform:translateX(-50%);max-width:min(860px,calc(100vw - 460px));padding:4px 12px;font-size:12px;font-weight:700;color:#e8e4d4;text-align:center;line-height:1.5}
 .kbar #bossHud{bottom:44px}.touch #keybar{display:none}
 .kgrp{margin:10px 0 4px}.kgrp>b{display:block;font-size:14px;color:var(--yel);margin-bottom:4px}.krow{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;gap:6px;align-items:center;padding:3px 0;font-size:13px}
 .kb{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:5px 6px;border-radius:7px;background:#2a3220;border:1px solid var(--line);font-weight:700;font-size:13px}.kb:hover{border-color:var(--yel)}.kb:focus-visible{outline:3px solid #9cc6ff}.kb.cap{background:#5a4a10;color:#ffe27a;border-color:#ffd700}
 #cvOut,#cvOutL,#netPip,#netPipL{display:none}
-.vs #cvOut,.netguest.vs #netPip{display:block;position:absolute;right:12px;top:66px;width:min(260px,30vw);height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border:2px solid #ff5cf0;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.vs #cvOutL,.netguest.vs #netPipL{display:block;position:absolute;right:16px;top:70px;font-size:11px;font-weight:700;color:#fff;background:rgba(255,92,240,.75);padding:1px 6px;border-radius:5px;z-index:1}
+.vsnet #cvOut,.netguest.vs #netPip{display:block;position:absolute;right:12px;top:66px;width:min(260px,30vw);height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border:2px solid #ff5cf0;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.vsnet #cvOutL,.netguest.vs #netPipL{display:block;position:absolute;right:16px;top:70px;font-size:11px;font-weight:700;color:#fff;background:rgba(255,92,240,.75);padding:1px 6px;border-radius:5px;z-index:1}
 .netguest.vs #netPip{border-color:#5df2ff}.netguest.vs #netPipL{background:rgba(93,242,255,.75);color:#1a2014}.netguest #cvOut,.netguest #cvOutL,.killcam #cvOut,.killcam #cvOutL{display:none!important}.vs #hMs{display:none}
+#hP2v{display:none;right:12px;top:64px;width:250px}.vsl #hP2v{display:block}.vsl #altG,.vsl #hBL,.vsl #stall{display:none!important}
+#hP2v #v2Name{font-size:20px;color:#ff9cf4}.vsl #hName{color:#9cdcff}.vsl #hTR{right:auto;left:50%;transform:translateX(-50%);top:92px}.vsl #toasts{top:150px}
+#hP2v .bar{position:relative;height:18px;margin-top:5px;background:#2b3222;border-radius:5px;overflow:hidden}#hP2v .bar i{display:block;height:100%;width:0;background:#7bd148}#v2Sp i{background:#f2c230!important}
+#hP2v .bar span{position:absolute;left:8px;top:0;font-size:12px;font-weight:700;line-height:18px;color:#1a1f14;text-shadow:0 0 2px rgba(255,255,255,.6)}
+#lvsOpt{align-items:center;gap:8px;flex-wrap:wrap}#lvsOpt select{background:#2a3220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
 #medals{background:rgba(8,12,6,.72)}.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.med{background:#252b1d;border-radius:10px;padding:8px 10px;color:#9a9888}.med:not(.on) i{color:#8a8a80}.med:not(.on) small{color:#8a8a80}.med.on{opacity:1;background:#3a3a1e;box-shadow:inset 0 0 0 1px rgba(255,215,0,.45)}
 .med i{font-style:normal;font-size:12px;font-weight:700;color:#ffd700;display:inline-block;margin-right:6px}.med b{font-size:14px}.med small{display:block;font-size:12px;color:var(--dim);line-height:1.35;margin-top:2px}
 .swb{width:22px;height:14px;border-radius:4px;vertical-align:-2px}.sh{margin:16px 0 8px;font:400 19px "Black Han Sans",sans-serif;color:var(--yel)}
@@ -205,7 +211,8 @@ table.rk{width:100%;border-collapse:collapse;font-size:14px}.rk th,.rk td{paddin
   <div class="card">
     <div class="ttl"><h1 class="disp">SKY ACE</h1><span class="disp">창공의 에이스</span></div>
     <p class="lead" id="loadMsg">전투기를 고르고 출격하세요. 40초마다 웨이브가 오르고, 웨이브 4부터 거대 보스기가 나타납니다.</p>
-    <div class="modes"><button class="md on" id="mode1" type="button">1인용</button><button class="md" id="mode2" type="button">2인용 · 조종사 + 스틱맨 사수</button><button class="md" id="rushBtn" type="button" aria-pressed="false">보스 바로 만나기</button><button class="md" id="netBtn" type="button">온라인 2인용</button></div>
+    <div class="modes"><button class="md on" id="mode1" type="button">1인용</button><button class="md" id="mode2" type="button">2인용 · 조종사 + 스틱맨 사수</button><button class="md" id="modeDuel" type="button">로컬 1:1 대전</button><button class="md" id="modeRace" type="button">로컬 AI 격추 경쟁</button><button class="md" id="rushBtn" type="button" aria-pressed="false">보스 바로 만나기</button><button class="md" id="netBtn" type="button">온라인 2인용</button></div>
+    <div class="modes hidden" id="lvsOpt"><span class="note" id="lvsT1">먼저</span><span id="lvsVals"></span><label class="note" for="p2Plane">2P 기체</label><select id="p2Plane" aria-label="2P 기체"></select><span class="note">화면이 좌우 2개로 나뉘어요 · 1P: A·D·W·S + Space·Shift / 2P: 방향키 + Enter·오른쪽 Shift</span></div>
     <div class="dl" id="diffRow"><span>난이도</span><button class="md" type="button" data-d="easy">쉬움</button><button class="md on" type="button" data-d="normal">보통</button><button class="md" type="button" data-d="hard">어려움</button><span id="diffNote"></span></div>
     <div id="planes"></div>
     <div class="keys" id="keys1">

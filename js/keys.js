@@ -3,10 +3,10 @@
 const KEY_SETS=[
   {id:'solo',n:'1인용',acts:[['l','왼쪽 (회전·이동)'],['r','오른쪽'],['u','위 (가속·상승·점프)'],['d','아래 (감속·하강)'],['f','사격'],['s','특수무기 · 탈것 내리기'],['i','아이템 · 불릿타임']]},
   {id:'p1',n:'2인용 1P (조종사)',acts:[['l','왼쪽'],['r','오른쪽'],['u','위'],['d','아래'],['f','사격'],['s','특수무기 · 탈것 내리기'],['i','아이템 · 불릿타임']]},
-  {id:'p2',n:'2인용 2P (스틱맨)',acts:[['l2','왼쪽 조준 · 이동'],['r2','오른쪽 조준 · 이동'],['u2','점프 · 뛰어 옮겨 타기'],['d2','꽉 잡기'],['f2','사격']]}];
+  {id:'p2',n:'2인용 2P (스틱맨)',acts:[['l2','왼쪽 조준 · 이동'],['r2','오른쪽 조준 · 이동'],['u2','점프 · 뛰어 옮겨 타기'],['d2','꽉 잡기 · 감속'],['f2','사격'],['s2','특수무기 (로컬 대전)']]}];
 const KEY_DEF={solo:{l:['ArrowLeft','KeyA'],r:['ArrowRight','KeyD'],u:['ArrowUp','KeyW'],d:['ArrowDown','KeyS'],f:['Space','KeyJ'],s:['ShiftLeft','KeyK'],i:['KeyX','']},
   p1:{l:['KeyA',''],r:['KeyD',''],u:['KeyW',''],d:['KeyS',''],f:['Space','KeyF'],s:['ShiftLeft','KeyG'],i:['KeyQ','']},
-  p2:{l2:['ArrowLeft',''],r2:['ArrowRight',''],u2:['ArrowUp',''],d2:['ArrowDown',''],f2:['Enter','ControlRight']}};
+  p2:{l2:['ArrowLeft',''],r2:['ArrowRight',''],u2:['ArrowUp',''],d2:['ArrowDown',''],f2:['Enter','ControlRight'],s2:['ShiftRight','Slash']}};
 const KEYS=JSON.parse(JSON.stringify(KEY_DEF));
 try{const o=JSON.parse(localStorage.getItem('skyace_keys')||'{}');for(const s in KEY_DEF)for(const a in KEY_DEF[s]){const v=o&&o[s]&&o[s][a];if(Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.length<30))KEYS[s][a]=v;}}catch(e){}
 const KM1={},KM2={};
@@ -18,7 +18,7 @@ const saveKeys=()=>{try{localStorage.setItem('skyace_keys',JSON.stringify(KEYS))
 function keyLabel(c){if(!c)return '';const A={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Space',ShiftLeft:'Shift',ShiftRight:'R-Shift',ControlLeft:'Ctrl',ControlRight:'R-Ctrl',AltLeft:'Alt',AltRight:'R-Alt',Enter:'Enter',NumpadEnter:'Num Enter',Slash:'/',Backslash:'\\',Comma:',',Period:'.',Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',Tab:'Tab',Backspace:'Backspace'};
   return A[c]||c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ');}
 // 지금 모드에서 그 동작의 첫 번째 키 이름
-function KN(a){const s=a.endsWith('2')?'p2':(S.two&&!NET.host)?'p1':'solo',v=KEYS[s][a]||[];return keyLabel(v[0]||v[1])||'?';}
+function KN(a){const s=a.endsWith('2')?'p2':((S.two||(S.vs&&S.vs.local))&&!NET.host)?'p1':'solo',v=KEYS[s][a]||[];return keyLabel(v[0]||v[1])||'?';}
 const isTouchUI=()=>document.body.classList.contains('touch');
 
 // ---------- 설정 화면: 키 바꾸기 ----------

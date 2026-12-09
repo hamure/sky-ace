@@ -13,10 +13,19 @@ function buildMenu(){const wrap=$('planes');for(const k in cardCv){try{cardCv[k]
     b.querySelectorAll('.sw').forEach(w=>w.onclick=()=>{Prog.skin[p.id]=w.dataset.s;saveProg();b.querySelectorAll('.sw').forEach(q=>q.classList.toggle('on',q===w));drawCard(i);select(i);});
     cardCv[i]=new fabric.StaticCanvas(b.querySelector('canvas'),{renderOnAddRemove:false,enableRetinaScaling:true});drawCard(i);});
   if(!PLANES[S.sel]||isLocked(PLANES[S.sel]))S.sel=0;select(S.sel);}
+// 로컬 대전 (한 컴퓨터 2분할)
+S.lmode=null;S.ltarget=5;S.llimit=180;S.sel2=1;
+function lvsUI(){const m=S.lmode;$('modeDuel').classList.toggle('on',m==='duel');$('modeRace').classList.toggle('on',m==='race');$('lvsOpt').classList.toggle('hidden',!m);
+  if(m){$('mode1').classList.remove('on');$('mode2').classList.remove('on');$('keys1').classList.add('hidden');$('keys2').classList.remove('hidden');}
+  if(!m)return;$('lvsT1').textContent=m==='duel'?'먼저':'제한 시간';const vals=m==='duel'?[2,5,10]:[120,180,300,600],cur=m==='duel'?S.ltarget:S.llimit;
+  $('lvsVals').innerHTML=vals.map(v=>`<button type="button" class="md${v===cur?' on':''}" data-v="${v}">${m==='duel'?v+'번':v/60+'분'}</button>`).join('')+(m==='duel'?'<span class="note"> 격추하면 승리</span>':'');
+  $('lvsVals').querySelectorAll('.md').forEach(b=>b.onclick=()=>{if(m==='duel')S.ltarget=+b.dataset.v;else S.llimit=+b.dataset.v;lvsUI();});
+  const sel=$('p2Plane');sel.innerHTML=PLANES.map((p,i)=>isLocked(p)?'':`<option value="${i}"${i===S.sel2?' selected':''}>${p.name}</option>`).join('');if(isLocked(PLANES[S.sel2])){S.sel2=0;sel.value='0';}}
+function setLMode(m){if(NET.host||NET.guest){toast2('온라인 방에 있는 동안에는 로컬 대전을 고를 수 없어요');return;}S.two=false;document.body.classList.remove('two');S.lmode=m;lvsUI();}
 function toast2(t){$('loadMsg').textContent=t;clearTimeout(toast2.t);toast2.t=setTimeout(()=>{$('loadMsg').textContent=LEAD;},3500);}
 const LEAD=$('loadMsg').textContent;
 function stepSel(d){const n=PLANES.length;let i=S.sel;for(let k=0;k<n;k++){i=(i+d+n)%n;if(!isLocked(PLANES[i]))break;}select(i);}
-function setMode(two){if(NET.host)two=NET.mode==='coop';S.two=two;document.body.classList.toggle('two',two);$('mode1').classList.toggle('on',!two);$('mode2').classList.toggle('on',two);$('keys1').classList.toggle('hidden',two);$('keys2').classList.toggle('hidden',!two);try{localStorage.setItem('skyace_two',two?'1':'0');}catch(e){}}
+function setMode(two){if(NET.host)two=NET.mode==='coop';S.lmode=null;lvsUI();S.two=two;document.body.classList.toggle('two',two);$('mode1').classList.toggle('on',!two);$('mode2').classList.toggle('on',two);$('keys1').classList.toggle('hidden',two);$('keys2').classList.toggle('hidden',!two);try{localStorage.setItem('skyace_two',two?'1':'0');}catch(e){}}
 function loadTwo(){try{return localStorage.getItem('skyace_two')==='1';}catch(e){return false;}}
 function select(i){S.sel=i;document.querySelectorAll('.pc').forEach((b,k)=>b.classList.toggle('on',k===i));}
 function loadBest(){try{return +(localStorage.getItem('skyace_best')||0);}catch(e){return 0;}}
@@ -28,7 +37,7 @@ function startGame(){if(NET.host&&NET.mode!=='coop'&&!NET.ok){toast2('상대(2P)
   initAudio();clearWorld();
   Object.assign(S,{mode:'play',paused:false,time:0,score:0,kills:0,level:1,weather:null,wT:0,lightT:0,flash:0,bolt:null,over:0,hurt:0,rescues:0,boss:null,bossIdx:0,bossWarn:0,bossKills:0,nextBoss:S.rush?6:SET.bossGap,bt:0,btReady:false,btT:0,snSlow:0,item:null,groundWar:false,hijacks:0,reorder:false,gwT:0,killCnt:0,combo:0,comboT:0,maxCombo:0,tod:0.03,night:0,nightStart:null,spot:0,st:{},newMedals:[],newUnlocks:[],chainN:0,chainF:-999,skyjacks:0,perchTip:false});endKillcam();for(const k in press)press[k]=false;for(const k in keys)keys[k]=false;Object.assign(mouse,{on:false,l:false,r:false});
   Object.assign(SP,{fighter:90,transport:900,bomber:1500,flak:1100,vehicle:120,gold:randi(1500,2400),tanker:3600,light:0});resetProps();pickMissions();radioReset();
-  S.vs=null;document.body.classList.remove('vs');if(NET.host&&NET.mode!=='coop')vsPre();
+  S.vs=null;document.body.classList.remove('vs','vsl','vsnet');if(NET.host&&NET.mode!=='coop')vsPre();else if(!NET.host&&!NET.guest&&S.lmode)vsPre(true);
   player=addEnt(new Player(PLANES[S.sel]));S.lastPlane=player.spec.name;engineOn();zoomTo(1);gunner=addEnt(new Gunner(player,!S.two));pilot=player;$('gwBanner').classList.add('hidden');$('hP2').classList.toggle('hidden',!S.two);$('bossHud').classList.add('hidden');$('bossWarn').classList.add('hidden');document.body.classList.remove('bossOn');camX=player.x-viewW/2;camY=Math.min(player.y-viewH/2,140-viewH);
   if(S.vs)vsInit();
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud.classList.remove('hidden');document.body.classList.add('playing');
@@ -40,11 +49,11 @@ function gameOver(){statMax('survive',Math.floor(S.time/60));if(S.score>=100000)
     +((S.newMedals.length||ns.length||S.newUnlocks.length)?`<div class="newp"><small>이번 판에 얻은 것</small>${S.newMedals.map(id=>`<span class="tag">메달 · ${MEDALS.find(m=>m.id===id).n}</span>`).join('')}${S.newUnlocks.map(id=>`<span class="tag">기체 · ${PLANES.find(p=>p.lock===id).name}</span>`).join('')}${ns.map(k=>`<span class="tag">스킨 · ${k.n}</span>`).join('')}</div>`:'');
   $('saveRow').classList.toggle('hidden',S.score<=0);$('saveMsg').textContent='';$('saveBtn').disabled=false;let nm='';try{nm=localStorage.getItem('skyace_name')||'';}catch(e){}$('rankName').value=nm;
   $('over').classList.remove('hidden');(S.score>0?$('rankName'):$('againBtn')).focus();}
-function toMenu(){document.body.classList.remove('paused','vs');S.vs=null;NET.rival=null;engineOff();musicStop();endKillcam();radioReset();zoomTo(1);clearWorld();player=null;S.mode='menu';S.paused=false;S.weather=null;['over','pause'].forEach(id=>$(id).classList.add('hidden'));hud.classList.add('hidden');document.body.classList.remove('playing');$('menu').classList.remove('hidden');$('bestT').textContent=`최고 점수 ${S.best.toLocaleString()}`;buildMenu();}
+function toMenu(){document.body.classList.remove('paused','vs','vsl','vsnet');S.vs=null;NET.rival=null;engineOff();musicStop();endKillcam();radioReset();zoomTo(1);clearWorld();player=null;S.mode='menu';S.paused=false;S.weather=null;['over','pause'].forEach(id=>$(id).classList.add('hidden'));hud.classList.add('hidden');document.body.classList.remove('playing');$('menu').classList.remove('hidden');$('bestT').textContent=`최고 점수 ${S.best.toLocaleString()}`;buildMenu();}
 function togglePause(){if(S.mode!=='play')return;S.paused=!S.paused;document.body.classList.toggle('paused',S.paused);if(AC){try{S.paused?AC.suspend():AC.resume();}catch(e){}}$('pause').classList.toggle('hidden',!S.paused);if(!S.paused)last=performance.now();}
 
 // ---------- main loop ----------
-function updCamera(){
+function updCamera(){if(S.vs&&S.vs.split&&S.mode==='play')return; /* 2분할 카메라는 vsStep에서 */
   const kb=S.kc&&S.kc.b&&!S.kc.b.dead?S.kc.b:null;
   const f=kb?{x:kb.x,y:kb.y,vx:0,vy:0}:player&&(player.alive?player:(player.wreck&&!player.wreck.dead?player.wreck:null));
   if(f){const vx=f.vx??0,vy=f.vy??0;camX+=(f.x+vx*25-viewW/2-camX)*0.09;camY+=(f.y+vy*18-viewH/2-camY)*0.09;}
@@ -81,7 +90,7 @@ function render(){
 }
 let last=performance.now(),acc=0;
 function loop(now){requestAnimationFrame(loop);if(NET.guest)return;let dt=now-last;last=now;if(dt>100)dt=100;
-  if(S.paused)return;acc+=dt;let n=0;while(acc>=STEP&&n<4){step();acc-=STEP;n++;}if(n===4)acc=0;if(n){if(S.vs&&S.mode==='play'&&NET.host)vsRender();else render();netFrame();}}
+  if(S.paused)return;acc+=dt;let n=0;while(acc>=STEP&&n<4){step();acc-=STEP;n++;}if(n===4)acc=0;if(n){if(S.vs&&S.mode==='play'&&S.vs.split)vsRenderSplit();else if(S.vs&&S.mode==='play'&&NET.host)vsRender();else render();netFrame();}}
 
 // ---------- 설정 화면 ----------
 const xf=v=>Number(v).toFixed(2)+'x',pc=v=>Math.round(v*100)+'%',secf=v=>Number(v).toFixed(1).replace(/\.0$/,'')+'초',mul=v=>'×'+Number(v).toFixed(1);
@@ -129,7 +138,7 @@ $('saveBtn').onclick=async()=>{if($('saveBtn').disabled)return;const nm=($('rank
 $('rankName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('saveBtn').click();}});
 
 // ---------- input ----------
-const kmap=()=>NET.host?KM1:S.two?KM2:KM1; /* 키 배치는 keys.js (설정에서 바꿀 수 있음) */
+const kmap=()=>NET.host?KM1:(S.two||(S.vs&&S.vs.local)||(S.mode==='menu'&&S.lmode))?KM2:KM1; /* 키 배치는 keys.js (설정에서 바꿀 수 있음) */
 addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'){if(e.code==='Escape'){e.target.blur();if(e.target.id!=='rankName')closeOverlays();}return;}if(e.code==='Escape'&&closeOverlays())return;const k=kmap()[e.code];
   if(S.mode==='menu'){if(e.code==='ArrowLeft'||e.code==='KeyA'){stepSel(-1);e.preventDefault();}else if(e.code==='ArrowRight'||e.code==='KeyD'){stepSel(1);e.preventDefault();}else if(e.code==='Enter'){e.preventDefault();startGame();}else if(e.code==='Digit1')setMode(false);else if(e.code==='Digit2')setMode(true);}
   else if(S.mode==='play'){if(k){keys[k]=true;if(!e.repeat)press[k]=true;e.preventDefault();}if(e.code==='KeyP'||e.code==='Escape')togglePause();}
@@ -140,7 +149,7 @@ addEventListener('keyup',e=>{const k=kmap()[e.code];if(k)keys[k]=false;});
   cv.addEventListener('mousedown',e=>{if(!(S.two&&S.mode==='play')||NET.host)return;mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;if(e.button===0)mouse.l=true;if(e.button===2)mouse.r=true;});
   addEventListener('mouseup',e=>{if(NET.host)return;if(e.button===0)mouse.l=false;if(e.button===2)mouse.r=false;});cv.addEventListener('contextmenu',e=>e.preventDefault());}
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(S.mode==='play'&&!S.paused)togglePause();});
-$('startBtn').onclick=startGame;$('medBtn').onclick=showMedals;$('medClose').onclick=()=>$('medals').classList.add('hidden');$('rushBtn').onclick=()=>{S.rush=!S.rush;$('rushBtn').classList.toggle('on',S.rush);$('rushBtn').setAttribute('aria-pressed',String(S.rush));};$('mode1').onclick=()=>setMode(false);$('mode2').onclick=()=>setMode(true);$('againBtn').onclick=startGame;$('menuBtn').onclick=toMenu;$('resBtn').onclick=togglePause;$('quitBtn').onclick=()=>{const b=$('quitBtn');if(b.dataset.ask){clearTimeout(b._t);delete b.dataset.ask;b.textContent='종료';toMenu();return;}b.dataset.ask='1';b.textContent='한 번 더 누르면 종료';b._t=setTimeout(()=>{delete b.dataset.ask;b.textContent='종료';},2500);};$('pBtn').onclick=togglePause;$('mBtn').onclick=toggleMute;
+$('startBtn').onclick=startGame;$('modeDuel').onclick=()=>setLMode('duel');$('modeRace').onclick=()=>setLMode('race');$('p2Plane').onchange=e=>{S.sel2=+e.target.value;};$('medBtn').onclick=showMedals;$('medClose').onclick=()=>$('medals').classList.add('hidden');$('rushBtn').onclick=()=>{S.rush=!S.rush;$('rushBtn').classList.toggle('on',S.rush);$('rushBtn').setAttribute('aria-pressed',String(S.rush));};$('mode1').onclick=()=>setMode(false);$('mode2').onclick=()=>setMode(true);$('againBtn').onclick=startGame;$('menuBtn').onclick=toMenu;$('resBtn').onclick=togglePause;$('quitBtn').onclick=()=>{const b=$('quitBtn');if(b.dataset.ask){clearTimeout(b._t);delete b.dataset.ask;b.textContent='종료';toMenu();return;}b.dataset.ask='1';b.textContent='한 번 더 누르면 종료';b._t=setTimeout(()=>{delete b.dataset.ask;b.textContent='종료';},2500);};$('pBtn').onclick=togglePause;$('mBtn').onclick=toggleMute;
 function initTouch(){
   if(!(matchMedia('(pointer: coarse)').matches||'ontouchstart' in window))return;document.body.classList.add('touch');
   const st=$('stick'),kn=$('knob');let sid=null,c={x:0,y:0};
