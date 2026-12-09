@@ -40,20 +40,32 @@ function vsStep(){const V=S.vs;if(V.over)return;V.t+=1/60;
     if(V.t>=V.limit)vsEnd(V.k[0]>V.k[1]?0:V.k[1]>V.k[0]?1:-1);}
   else if((V.crate-=1)<=0){V.crate=1500;const a=V.p[0],b=V.p[1];if(a&&b)addEnt(new Item((a.x+b.x)/2,Math.min(a.y,b.y)-120,'energy'));}}
 function vsEnd(w){const V=S.vs;if(!V||V.over)return;V.over=true;V.win=w;S.mode='over';engineOff();musicStop();hud.classList.add('hidden');document.body.classList.remove('playing');
-  $('resBox').innerHTML=V.local?vsResLocal():vsResHtml(0);$('saveRow').classList.add('hidden');$('over').classList.remove('hidden');sfx('medal');}
+  if(V.split){vsSplitDims(false);render();}$('resBox').innerHTML=V.local?vsResLocal():vsResHtml(0);$('saveRow').classList.add('hidden');$('over').classList.remove('hidden');sfx('medal');}
 function vsResHtml(side){const V=S.vs,w=V.win,r=w===-1?'무승부':w===side?'승리!':'패배';
   return `<div><small>결과</small><b>${r}</b></div><div><small>격추 (나 : 상대)</small><b>${V.k[side]} : ${V.k[1-side]}</b></div><div><small>모드</small><b>${V.mode==='race'?'AI 격추 경쟁':'1:1 대전'}</b></div><div><small>시간</small><b>${fmtT(V.t)}</b></div>`;}
 function vsResLocal(){const V=S.vs,w=V.win;return `<div><small>결과</small><b>${w===-1?'무승부':w===0?'1P 승리!':'2P 승리!'}</b></div><div><small>격추 (1P : 2P)</small><b>${V.k[0]} : ${V.k[1]}</b></div><div><small>모드</small><b>${vsLabel()}</b></div><div><small>시간</small><b>${fmtT(V.t)}</b></div>`;}
 // 로컬 대전 2분할: 반쪽 폭으로 2P 시점을 그려 왼쪽 절반을 떠 두고, 1P 시점을 그린 뒤 오른쪽에 붙인다
-const splitBuf=document.createElement('canvas');
-function vsRenderSplit(){const V=S.vs,r=V.p[1],fw=viewW,sv=[camX,camY,player,shake],cv=canvas.lowerCanvasEl,W=cv.width,H=cv.height,hw=Math.floor(W/2);
-  viewW=fw/2;camX=V.cam.x;camY=V.cam.y;if(r)player=r;shake=0;render();
-  if(splitBuf.width!==hw||splitBuf.height!==H){splitBuf.width=hw;splitBuf.height=H;}const b=splitBuf.getContext('2d');b.clearRect(0,0,hw,H);b.drawImage(cv,0,0,hw,H,0,0,hw,H);
-  [camX,camY,player,shake]=sv;render();viewW=fw;
-  const c=cv.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(splitBuf,0,0,hw,H,W-hw,0,hw,H);c.fillStyle='#1b2214';c.fillRect(hw-2,0,4,H);c.restore();}
+// 2분할 동안에는 게임 캔버스를 화면 절반 폭으로 줄여 왼쪽에 두고, 오른쪽에는 2P 시점을 옮겨 그릴 캔버스를 둔다 (그리는 양이 절반)
+function vsSplitDims(on){const hw=Math.floor(innerWidth/2);canvas.setDimensions({width:on?hw:viewW,height:viewH});const r=$('cvR'),cv=canvas.lowerCanvasEl;if(on){r.width=cv.width;r.height=cv.height;}}
+let fcB=null; // 2P 시점용 두 번째 Fabric 캔버스: 같은 객체를 다른 카메라로 그린다 (복사 없음)
+function vsFcB(){if(!fcB){fcB=new fabric.StaticCanvas($('cvR'),{renderOnAddRemove:false,skipOffscreen:false,enableRetinaScaling:true});
+    for(const ev of ['before:render','after:render'])for(const h of (canvas.__eventListeners&&canvas.__eventListeners[ev])||[])fcB.on(ev,h);}
+  if(fcB.getWidth()!==canvas.getWidth()||fcB.getHeight()!==canvas.getHeight()){fcB.setDimensions({width:canvas.getWidth(),height:canvas.getHeight()});$('cvR').style.width='';$('cvR').style.height='';}return fcB;}
+function vsRenderSplit(){const V=S.vs,r=V.p[1],fw=viewW,sv=[camX,camY,player],cv=canvas.lowerCanvasEl;if(cv.width>=innerWidth*0.9*(fabric.devicePixelRatio||1))vsSplitDims(true);
+  viewW=Math.floor(innerWidth/2);camX=V.cam.x;camY=V.cam.y;if(r)player=r;
+  for(const e of ents){const o=e.obj;if(!o)continue;const vis=onScreen(e.x,e.y,e.cull||120);o.visible=vis;if(e.extra)for(const [x] of e.extra)x.visible=vis;if(vis)e.sync();}
+  updBackground();if(needSort){canvas._objects.sort((a,b)=>a.z-b.z);needSort=false;}
+  const f=vsFcB(),vt=f.viewportTransform;vt[4]=-camX;vt[5]=-camY;f.renderCanvas(f.contextContainer,canvas._objects);
+  [camX,camY,player]=sv;render();viewW=fw;}
 // 상대 시점을 먼저 그려 영상용 캔버스에 옮기고, 그다음 내 시점을 그린다
-function vsRender(){const V=S.vs,r=V.p[1],sv=[camX,camY,player,shake];camX=V.cam.x;camY=V.cam.y;if(r)player=r;shake=0;
-  render();netCopy($('cvOut'));[camX,camY,player,shake]=sv;render();}
+let fcO=null; // 온라인 대전: 상대 시점을 영상용 캔버스에 바로 그린다 (복사 없음)
+function vsRender(){const V=S.vs,r=V.p[1],sv=[camX,camY,player];camX=V.cam.x;camY=V.cam.y;if(r)player=r;
+  if(!fcO){fcO=new fabric.StaticCanvas($('cvOut'),{renderOnAddRemove:false,skipOffscreen:false,enableRetinaScaling:false});for(const ev of ['before:render','after:render'])for(const h of (canvas.__eventListeners&&canvas.__eventListeners[ev])||[])fcO.on(ev,h);}
+  if(fcO.getWidth()!==viewW||fcO.getHeight()!==viewH||$('cvOut').width!==viewW){fcO.setDimensions({width:viewW,height:viewH});$('cvOut').style.width='';$('cvOut').style.height='';}
+  for(const e of ents){const o=e.obj;if(!o)continue;const vis=onScreen(e.x,e.y,e.cull||120);o.visible=vis;if(e.extra)for(const [x] of e.extra)x.visible=vis;if(vis)e.sync();}
+  updBackground();if(needSort){canvas._objects.sort((a,b)=>a.z-b.z);needSort=false;}
+  const vt=fcO.viewportTransform;vt[4]=-camX;vt[5]=-camY;fcO.renderCanvas(fcO.contextContainer,canvas._objects);
+  [camX,camY,player]=sv;render();}
 function vsHud(side){const V=S.vs;if(!V)return;const me=V.k[side],op=V.k[1-side];
   $('hScore').textContent=`${me} : ${op}`;
   $('hSub').textContent=V.mode==='duel'?`나 : 상대 · 먼저 ${V.target}번 · ${fmtT(V.t)}`:`나 : 상대 (격추) · 남은 시간 ${fmtT(Math.max(0,V.limit-V.t))}`;

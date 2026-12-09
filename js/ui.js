@@ -37,19 +37,19 @@ function startGame(){if(NET.host&&NET.mode!=='coop'&&!NET.ok){toast2('상대(2P)
   initAudio();clearWorld();
   Object.assign(S,{mode:'play',paused:false,time:0,score:0,kills:0,level:1,weather:null,wT:0,lightT:0,flash:0,bolt:null,over:0,hurt:0,rescues:0,boss:null,bossIdx:0,bossWarn:0,bossKills:0,nextBoss:S.rush?6:SET.bossGap,bt:0,btReady:false,btT:0,snSlow:0,item:null,groundWar:false,hijacks:0,reorder:false,gwT:0,killCnt:0,combo:0,comboT:0,maxCombo:0,tod:0.03,night:0,nightStart:null,spot:0,st:{},newMedals:[],newUnlocks:[],chainN:0,chainF:-999,skyjacks:0,perchTip:false});endKillcam();for(const k in press)press[k]=false;for(const k in keys)keys[k]=false;Object.assign(mouse,{on:false,l:false,r:false});
   Object.assign(SP,{fighter:90,transport:900,bomber:1500,flak:1100,vehicle:120,gold:randi(1500,2400),tanker:3600,light:0});resetProps();pickMissions();radioReset();
-  S.vs=null;document.body.classList.remove('vs','vsl','vsnet');if(NET.host&&NET.mode!=='coop')vsPre();else if(!NET.host&&!NET.guest&&S.lmode)vsPre(true);
+  if(S.vs&&S.vs.split)vsSplitDims(false);S.vs=null;document.body.classList.remove('vs','vsl','vsnet');if(NET.host&&NET.mode!=='coop')vsPre();else if(!NET.host&&!NET.guest&&S.lmode)vsPre(true);
   player=addEnt(new Player(PLANES[S.sel]));S.lastPlane=player.spec.name;engineOn();zoomTo(1);gunner=addEnt(new Gunner(player,!S.two));pilot=player;$('gwBanner').classList.add('hidden');$('hP2').classList.toggle('hidden',!S.two);$('bossHud').classList.add('hidden');$('bossWarn').classList.add('hidden');document.body.classList.remove('bossOn');camX=player.x-viewW/2;camY=Math.min(player.y-viewH/2,140-viewH);
   if(S.vs)vsInit();
   $('menu').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud.classList.remove('hidden');document.body.classList.add('playing');
   musicStart();medal('first');radio('hq',pick(['이륙 확인. 행운을 빈다, 에이스.','관제 이글아이, 하늘은 맑다. 사냥 시작!']),null,0,1);setTimeout(()=>{if(S.mode==='play'&&S.ms.length&&!S.vs)toast('이번 판 임무: '+S.ms.map(m=>m.n).join(' · '));},2600);
-  $('hName').textContent=player.spec.name;$('toasts').innerHTML='';toast(S.two?`${player.spec.name} 출격! 1P는 A·D 회전, 2P는 ←→ 조준 + Enter 사격`:`${player.spec.name} 출격! ←→ 회전, ↑↓ 속도, Space 사격`);updHud();
+  $('hName').textContent=player.spec.name;$('toasts').innerHTML='';if(!S.vs)toast(S.two?`${player.spec.name} 출격! 1P는 A·D 회전, 2P는 ←→ 조준 + Enter 사격`:`${player.spec.name} 출격! ←→ 회전, ↑↓ 속도, Space 사격`);updHud();
 }
 function gameOver(){statMax('survive',Math.floor(S.time/60));if(S.score>=100000)medal('score100k');S.mode='over';engineOff();musicStop();endKillcam();zoomTo(1);radioReset();const ns=commitRun();hud.classList.add('hidden');document.body.classList.remove('playing');const nb=S.score>S.best;if(nb){S.best=S.score;saveBest();}
   $('resBox').innerHTML=[['점수',S.score.toLocaleString()],[nb?'최고 점수 · 신기록!':'최고 점수',S.best.toLocaleString()],['격추',S.kills],['생존 시간',fmtT(S.time)],['웨이브',S.level],['보스 격파',S.bossKills],['탈취',S.hijacks],...(S.two?[['사수 구출',S.rescues],['공중 탈취',S.skyjacks]]:[]),['최대 콤보',S.maxCombo],['임무',`${S.ms.filter(m=>m.done).length} / ${S.ms.length}`]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')
     +((S.newMedals.length||ns.length||S.newUnlocks.length)?`<div class="newp"><small>이번 판에 얻은 것</small>${S.newMedals.map(id=>`<span class="tag">메달 · ${MEDALS.find(m=>m.id===id).n}</span>`).join('')}${S.newUnlocks.map(id=>`<span class="tag">기체 · ${PLANES.find(p=>p.lock===id).name}</span>`).join('')}${ns.map(k=>`<span class="tag">스킨 · ${k.n}</span>`).join('')}</div>`:'');
   $('saveRow').classList.toggle('hidden',S.score<=0);$('saveMsg').textContent='';$('saveBtn').disabled=false;let nm='';try{nm=localStorage.getItem('skyace_name')||'';}catch(e){}$('rankName').value=nm;
   $('over').classList.remove('hidden');(S.score>0?$('rankName'):$('againBtn')).focus();}
-function toMenu(){document.body.classList.remove('paused','vs','vsl','vsnet');S.vs=null;NET.rival=null;engineOff();musicStop();endKillcam();radioReset();zoomTo(1);clearWorld();player=null;S.mode='menu';S.paused=false;S.weather=null;['over','pause'].forEach(id=>$(id).classList.add('hidden'));hud.classList.add('hidden');document.body.classList.remove('playing');$('menu').classList.remove('hidden');$('bestT').textContent=`최고 점수 ${S.best.toLocaleString()}`;buildMenu();}
+function toMenu(){if(S.vs&&S.vs.split)vsSplitDims(false);document.body.classList.remove('paused','vs','vsl','vsnet');S.vs=null;NET.rival=null;engineOff();musicStop();endKillcam();radioReset();zoomTo(1);clearWorld();player=null;S.mode='menu';S.paused=false;S.weather=null;['over','pause'].forEach(id=>$(id).classList.add('hidden'));hud.classList.add('hidden');document.body.classList.remove('playing');$('menu').classList.remove('hidden');$('bestT').textContent=`최고 점수 ${S.best.toLocaleString()}`;buildMenu();}
 function togglePause(){if(S.mode!=='play')return;S.paused=!S.paused;document.body.classList.toggle('paused',S.paused);if(AC){try{S.paused?AC.suspend():AC.resume();}catch(e){}}$('pause').classList.toggle('hidden',!S.paused);if(!S.paused)last=performance.now();}
 
 // ---------- main loop ----------
@@ -83,7 +83,7 @@ const vpt=canvas.viewportTransform;
 function render(){
   for(const e of ents){const o=e.obj;if(!o)continue;const vis=onScreen(e.x,e.y,e.cull||120);o.visible=vis;if(e.extra)for(const [x] of e.extra)x.visible=vis;if(vis)e.sync();}
   updBackground();
-  const sh=shake*SET.shake;vpt[4]=-camX+(sh?rand(-sh,sh):0);vpt[5]=-camY+(sh?rand(-sh,sh):0);
+  if(S.vs)shake=0; /* 대전: 화면 흔들림 없음 */const sh=shake*SET.shake;vpt[4]=-camX+(sh?rand(-sh,sh):0);vpt[5]=-camY+(sh?rand(-sh,sh):0);
   if(needSort){canvas._objects.sort((a,b)=>a.z-b.z);needSort=false;}
   canvas.renderAll();
   if(frame%4===0&&S.mode==='play')updHud();
@@ -159,7 +159,7 @@ function initTouch(){
   const end=e=>{if(e.pointerId===sid){sid=null;touch.x=touch.y=0;kn.style.transform='';}};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
   for(const [id,key] of [['tFire','fire'],['tSp','sp'],['tItem','it']]){const b=$(id);b.addEventListener('pointerdown',e=>{touch[key]=true;if(key==='sp')press.s=true;if(key==='it')press.i=true;b.setPointerCapture(e.pointerId);});for(const ev of ['pointerup','pointercancel'])b.addEventListener(ev,()=>{touch[key]=false;});}
 }
-addEventListener('resize',()=>{viewW=innerWidth;viewH=innerHeight;canvas.setDimensions({width:viewW,height:viewH});initFx();if(S.paused)render();});
+addEventListener('resize',()=>{viewW=innerWidth;viewH=innerHeight;canvas.setDimensions({width:viewW,height:viewH});if(S.vs&&S.vs.split&&S.mode==='play')vsSplitDims(true);initFx();if(S.paused)render();});
 
 // ---------- boot ----------
 function start(data){

@@ -21,7 +21,7 @@ function spawner(){
 const WX={rain:{n:'비',msg:'비가 내립니다 — 시야가 가려집니다'},turb:{n:'난기류',msg:'난기류 — 조종이 둔하고 흔들립니다'},storm:{n:'폭풍',msg:'폭풍 — 비 + 난기류 + 4초마다 번개'}};
 function weatherCtl(){const t=S.weather==='turb'||S.weather==='storm';return{turn:t?0.5:1,speed:t?0.78:1,jitter:t};}
 function startWeather(w){S.weather=w;S.wT=20;S.lightT=240;toast(WX[w].msg,'wx');radio('hq',w==='storm'?'뇌우 경보! 번개 조심하고 고도 유지해.':w==='turb'?'난기류 구역이다. 조종간 꽉 잡아.':'비가 온다. 시야 확보 어려우니 조심.','wx'+w,40);}
-function weatherStep(){
+function weatherStep(){if(S.vs){S.weather=null;S.rainI=0;S.turbI=0;S.darkI=0;return;} /* 대전: 날씨 없음 (부하 줄이기) */
   if(S.weather){S.wT-=1/60;if(S.weather==='storm'&&--S.lightT<=0){S.lightT=240;strike();}if(S.wT<=0){S.weather=null;toast('날씨가 개었습니다','good');}}
   else if(SET.weather&&S.mode==='play'&&frame%60===0&&S.time>6&&Math.random()<0.035){const r=Math.random();startWeather(r<0.45?'rain':r<0.8?'turb':'storm');}
   const w=S.weather,tr=w==='rain'?1:w==='storm'?1.25:0,tt=(w==='turb'||w==='storm')?1:0,td=w==='rain'?0.45:w==='storm'?0.9:w==='turb'?0.12:0;

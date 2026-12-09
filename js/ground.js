@@ -213,7 +213,7 @@ function updBT(){const bb=$('btBar'),bi=bb.firstElementChild,k=itemKey(),p=playe
   else{bi.style.width=S.bt+'%';bb.classList.toggle('full',S.bt>=100);$('btT').textContent=S.bt>=100?`불릿타임 준비! ${k} 발동`:`불릿타임 ${Math.floor(S.bt)}% · 적탄 스치기로 충전`;}
   $('itemT').innerHTML=S.item==='sonic'?`<b>${k}</b> ▶ 소닉붐 ${inPlane?(p.sonic?'(발동 중)':'발동 가능'):'(비행기에서 사용)'}`:`아이템: 없음 · ${DF().item}대 처치마다 등장`;}
 const cvEl=$('c');
-function zoomTo(z,ease){if(!SET.zoom)z=1;cvEl.style.transition=ease?'transform .55s cubic-bezier(.2,.8,.2,1)':'none';cvEl.style.transform=z===1?'':`scale(${z.toFixed(3)})`;}
+function zoomTo(z,ease){if(!SET.zoom||S.vs)z=1;cvEl.style.transition=ease?'transform .55s cubic-bezier(.2,.8,.2,1)':'none';cvEl.style.transform=z===1?'':`scale(${z.toFixed(3)})`;}
 class Fx{ // 잠깐 보였다 사라지는 연출 (베이퍼 콘, 충격 링)
   constructor(obj,x,y,life,o={}){Object.assign(this,{kind:'fx',mine:true,obj,x,y,life,max:life,s0:o.s0??1,s1:o.s1??1,a0:o.a0??1,follow:o.follow||null,ang:o.ang||0,z:Z.FX+0.5,cull:300});obj.objectCaching=false;}
   update(){const f=this.follow;if(f&&f.alive){this.x=f.x;this.y=f.y;this.ang=f.angle;}if((this.life-=DT)<=0)this.dead=true;}

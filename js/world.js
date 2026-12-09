@@ -104,7 +104,7 @@ function updBackground(){
 
 // ---------- particles & effects ----------
 function particle(x,y,o){
-  const cap=SET.particles==='low'?150:SET.particles==='high'?450:300;if(SET.particles==='low'&&Math.random()<0.45)return;
+  const lo=SET.particles==='low'||S.vs,cap=S.vs?100:SET.particles==='low'?150:SET.particles==='high'?450:300;if(lo&&Math.random()<(S.vs?0.6:0.45))return; /* 대전: 파티클 최소 */
   if(parts.length>cap){const p=parts.shift();killObj(p.o);}
   const c=addObj(new fabric.Circle({left:x,top:y,radius:o.r||4,fill:o.c||'#fff',originX:'center',originY:'center',strokeWidth:0,objectCaching:false,opacity:o.a??1}),o.z??Z.FX);
   parts.push({o:c,x,y,vx:o.vx||0,vy:o.vy||0,life:o.life||30,max:o.life||30,s0:o.s0??1,s1:o.s1??1,a:o.a??1,drag:o.drag??1,g:o.g||0,glow:o.glow??(FIRE.includes(o.c)||o.c==='#fff6c8'||o.c==='#fff4c2')});}

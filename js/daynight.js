@@ -4,7 +4,7 @@ const DAY_LEN=200; // 하루 한 바퀴(초): 낮 → 노을 → 밤 → 새벽
 const smooth=t=>t*t*(3-2*t);
 function nightK(t){return t<0.5?0:t<0.58?smooth((t-0.5)/0.08):t<0.88?1:t<0.96?1-smooth((t-0.88)/0.08):0;}
 function duskK(t){return Math.max(0,1-Math.abs(t-0.535)/0.06,1-Math.abs(t-0.925)/0.05);}
-function todStep(){if(!SET.daynight||S.mode!=='play'){S.night=0;return;}
+function todStep(){if(!SET.daynight||S.mode!=='play'||S.vs){S.night=0;return;}
   const pn=S.night;S.tod=(S.tod+1/(DAY_LEN*60))%1;S.night=nightK(S.tod);
   if(pn<0.5&&S.night>=0.5){S.nightStart=S.time;toast('밤이 됐습니다 — 시야가 좁아지고 서치라이트가 켜집니다','wx');radio('hq',pick(['해가 졌다. 서치라이트에 걸리면 대공포가 몰려온다.','야간 비행이다. 예광탄 불빛을 잘 봐.']),'night',30,1);}
   if(pn>=0.5&&S.night<0.5&&S.nightStart!=null){S.nightStart=null;toast('새벽이 밝았습니다','good');radio('hq','날이 밝는다. 밤새 수고했다.','dawn',30,1);medal('owl');}}
