@@ -71,7 +71,8 @@ class BossPart{
     if(this.broken){if(frame%5===0&&onScreen(this.x,this.y,60))smoke(this.x+rand(-6,6),this.y,1.2);return;}
     if(b.state!=='fly'||!player.alive)return;
     const Pl=player,d=dist(this.x,this.y,Pl.x,Pl.y);
-    if(pd.k==='turret'||pd.k==='flak'){
+    if(pd.k==='laser'){this.laserStep(Pl,d);}
+    else if(pd.k==='turret'||pd.k==='flak'){
       let tx=Pl.x,ty=Pl.y;if(pd.k==='flak'){const t=d/8.5;tx+=Pl.vx*t;ty+=Pl.vy*t;}
       const aim=Math.atan2(ty-this.y,tx-this.x),ok=arcOk(pd.arc,aim,b.dir),rest=pd.arc==='up'?-Math.PI/2:pd.arc==='down'?Math.PI/2:(b.dir>0?Math.PI:0);
       this.ta=wrapA(this.ta+clamp(wrapA((ok?aim:rest)-this.ta),-0.05*DT,0.05*DT));
@@ -85,6 +86,11 @@ class BossPart{
       else if(pd.k==='hangar'){if(count('fighter')<7){const f=addEnt(new Fighter(this.x,this.y+16,b.dir>0?0.5:Math.PI-0.5,'A'));f.hp=18;this.flash=10;}}
       else if(pd.k==='bay'){if(Math.abs(this.x-Pl.x)<1400)this.drop=4;}}
     this.dq=(this.dq||0)+DT;if(this.drop>0&&this.dq>=10){this.dq=0;this.drop--;addEnt(new Bomb(this.x,this.y+8,b.dir*b.cur,0.6,'e'));}}
+  // 레이저 부품: 경고선으로 조준 → 발사하며 천천히 따라온다
+  laserStep(Pl,d){const pd=this.pd,bm=this.beam,aim=Math.atan2(Pl.y-this.y,Pl.x-this.x);
+    if(bm&&!bm.dead){const sp=bm.firing()?pd.sweep:pd.sweep*3.5;this.la=wrapA(this.la+clamp(wrapA(aim-this.la),-sp*DT,sp*DT));return;}
+    if((this.cd-=DT)<=0){this.cd=(pd.cd+randi(0,60))*DF().fire;if(d<pd.len+80){this.la=aim;this.beam=addEnt(new Beam(this,'e',{len:pd.len,w:pd.bw,dur:pd.dur,warm:pd.warm,dmg:pd.dmg}));sfx('charge');}}}
+  beamOrigin(){const a=this.la||0;return [this.x+Math.cos(a)*12,this.y+Math.sin(a)*12,a];}
   hurt(n,byP=true){if(this.broken||this.dead)return;const b=this.boss;if(b.state!=='fly')return;
     if(this.pd.k==='core'&&!b.coreOpen){if(frame-(this.ting||0)>10){this.ting=frame;spark(this.x+rand(-20,20),this.y+rand(-8,8),'#9cdcff');}return;}
     this.hp-=n;this.flash=3;if(this.pd.k==='core')b.flash=3;if(this.hp<=0)this.breakPart(byP);}

@@ -77,7 +77,8 @@ class Player{
     else{s.wt+=D;if(s.wt>=5){s.wt=0;addEnt(new Wake(this.x-c*34,this.y-si*34,this.angle));}
       if(frame%2===0)particle(this.x-c*40,this.y-si*40,{r:4,c:'#ffffff',life:16,s1:2.5,a:0.55});
       if(s.t>=SET.snDur*60){this.sonic=null;toast('초음속 종료');}}}
-  shoot(){const s=this.spec,c=Math.cos(this.angle),si=Math.sin(this.angle),nk=s.nose*(this.sc||1),nx=this.x+c*nk,ny=this.y+si*nk;
+  shoot(){if(this.spec.gun==='laser'){addEnt(new Beam(this,'p',{len:950,w:5,dur:22,dmg:this.spec.bdmg}));this.fireCD=this.spec.rate;sfx('laser');return;} /* 프리즘: 레이저 1발 후 충전 */
+    const s=this.spec,c=Math.cos(this.angle),si=Math.sin(this.angle),nk=s.nose*(this.sc||1),nx=this.x+c*nk,ny=this.y+si*nk;
     const fire=(x,y,a)=>addEnt(new Shot(x,y,Math.cos(a)*s.bspd+this.vx,Math.sin(a)*s.bspd+this.vy,'p',s.bdmg,s.gun==='cannon'?'shell':'tracer',55));
     if(s.gun==='twin')for(const k of [-5,5])fire(nx-si*k,ny+c*k,this.angle+rand(-0.015,0.015));
     else fire(nx,ny,this.angle+rand(-0.03,0.03));
@@ -85,6 +86,7 @@ class Player{
   special(){const s=this.spec;if(s.sp==='none')return;this.spCD=s.spCD;
     if(s.sp==='missile'){const c=Math.cos(this.angle),si=Math.sin(this.angle);for(const k of [-9,9])addEnt(new Missile(this.x-si*k,this.y+c*k,this.angle,this.speed));sfx('missile');}
     else if(s.sp==='bomb')this.bombQ=3;
+    else if(s.sp==='mega'){addEnt(new Beam(this,'p',{len:1300,w:16,dur:96,dmg:10,big:true}));sfx('bigLaser');}
     else if(s.sp==='para'){this.paraQ=5;this.paraT=0;if(this===player)radio('wing',pick(['공수 부대 투하! 엄호해!','낙하산병 출발, 행운을 빈다!']),'para',15);}
     else{this.boostT=150;sfx('missile');}}
   damage(n,src){if(!this.alive)return;if(this.inv>0&&src!=='lightning')return;
@@ -128,7 +130,7 @@ class Bomb{
 
 class Fighter{
   constructor(x,y,a,v){Object.assign(this,{kind:'enemy',type:'fighter',isTarget:true,isPlane:true,ind:'#ff4d3d',v,x,y,angle:a,speed:4.5,hp:30,score:100,cd:randi(50,110),burst:0,ev:0,eva:0,flash:0,vx:0,vy:0,roll:Math.cos(a)<0?-1:1,z:Z.ENEMY,cull:80,kinematic:true});
-    this.obj=v==='A'?buildFighterA():buildFighterB();
+    this.obj=v==='A'?buildFighterA():v==='C'?buildEnemySwift():buildFighterB();if(v==='C'){this.hp=22;this.score=150;this.ind='#ff7a3d';} /* C: 적 스위프트 (빠르고 약함) */
     this.body=Bodies.rectangle(x,y,66,24,{isSensor:true,frictionAir:0,collisionFilter:filt('ENEMY')});}
   update(){if(this.stun){this.stunStep();return;}if(this.flash>0)this.flash-=DT;
     const Pl=player,dx=Pl.x-this.x,dy=Pl.y-this.y,d=Math.hypot(dx,dy);
@@ -138,11 +140,11 @@ class Fighter{
     else if(d<130){this.ev=randi(40,70);this.eva=this.angle+rand(-1.2,1.2);}
     let want=Math.atan2(ty-this.y,tx-this.x);const alt=groundY(this.x)-this.y,right=Math.cos(this.angle)>=0;
     if(alt<200)want=right?-0.7:-Math.PI+0.7;else if(-this.y>WARN_ALT-120)want=right?0.6:Math.PI-0.6;
-    this.angle=wrapA(this.angle+clamp(wrapA(want-this.angle),-0.05*DT,0.05*DT));
-    rollStep(this);this.speed=4.5+Math.sin(this.angle)*1.1;this.vx=Math.cos(this.angle)*this.speed;this.vy=Math.sin(this.angle)*this.speed;this.x+=this.vx*DT;this.y+=this.vy*DT;
+    const tr=this.v==='C'?0.066:0.05;this.angle=wrapA(this.angle+clamp(wrapA(want-this.angle),-tr*DT,tr*DT));
+    rollStep(this);this.speed=(this.v==='C'?5.9:4.5)+Math.sin(this.angle)*1.1;this.vx=Math.cos(this.angle)*this.speed;this.vy=Math.sin(this.angle)*this.speed;this.x+=this.vx*DT;this.y+=this.vy*DT;
     if(this.cd>0)this.cd-=DT;
-    if(this.cd<=0&&Pl.alive&&d<640&&Math.abs(wrapA(Math.atan2(dy,dx)-this.angle))<0.26){this.burst=3;this.cd=randi(75,115)*DF().fire;}
-    this.bt=(this.bt||0)+DT;if(this.burst>0&&this.bt>=6){this.bt=0;this.burst--;const c=Math.cos(this.angle),s=Math.sin(this.angle);eShot(this.x+c*36,this.y+s*36,this.angle+rand(-0.04,0.04),Pl.onGround?6:8.5,5,this.v==='A'?'round':'needle',this.vx,this.vy);}
+    if(this.cd<=0&&Pl.alive&&d<640&&Math.abs(wrapA(Math.atan2(dy,dx)-this.angle))<0.26){this.burst=this.v==='C'?4:3;this.cd=randi(75,115)*DF().fire;}
+    this.bt=(this.bt||0)+DT;if(this.burst>0&&this.bt>=6){this.bt=0;this.burst--;const c=Math.cos(this.angle),s=Math.sin(this.angle);eShot(this.x+c*36,this.y+s*36,this.angle+rand(-0.04,0.04),Pl.onGround?6:this.v==='C'?10:8.5,this.v==='C'?4:5,this.v==='A'?'round':'needle',this.vx,this.vy);}
     if(Math.abs(this.x-Pl.x)>3400||Math.abs(this.y-Pl.y)>2600)this.dead=true;}
   sync(){syncPlane(this);}
   shock(){if(this.stun)return;this.stun=true;this.burst=0;popText(this.x,this.y-24,'충격파!','#9cdcff');spark(this.x,this.y,'#dff4ff');}

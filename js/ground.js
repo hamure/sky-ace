@@ -91,7 +91,7 @@ class Gunner{ // 2인용에선 2P 사수, 육지전에선 걸어다니는 스틱
 }
 
 // ---------- 육지전: 탈것 탈취, 부서진 비행기 되찾기 ----------
-const CAPTURED={A:{id:'capA',name:'노획 복엽기',hp:70,speed:5.3,turn:0.064,rate:7,bdmg:5,bspd:13,gun:'single',nose:34,hit:[64,22],mount:[-12,-10],sp:'boost',spName:'애프터버너',spDesc:'2.5초 동안 속도 75% 증가',spCD:420,build:buildFighterA},
+const CAPTURED={C:{id:'capC',name:'노획 스위프트',hp:65,speed:6.8,turn:0.066,rate:5,bdmg:4,bspd:16,gun:'twin',nose:42,hit:[70,20],mount:[-14,-9],sp:'boost',spName:'애프터버너',spDesc:'2.5초 동안 속도 75% 증가',spCD:420,build:buildEnemySwift,flame:true},A:{id:'capA',name:'노획 복엽기',hp:70,speed:5.3,turn:0.064,rate:7,bdmg:5,bspd:13,gun:'single',nose:34,hit:[64,22],mount:[-12,-10],sp:'boost',spName:'애프터버너',spDesc:'2.5초 동안 속도 75% 증가',spCD:420,build:buildFighterA},
   B:{id:'capB',name:'노획 단엽기',hp:80,speed:5.8,turn:0.06,rate:7,bdmg:5,bspd:14,gun:'single',nose:38,hit:[66,22],mount:[-14,-8],sp:'missile',spName:'유도 미사일',spDesc:'가까운 적을 쫓는 미사일 2발',spCD:420,build:buildFighterB}};
 const ROVER={tank:{name:'노획 전차',hp:110,speed:1.5,mount:[-6,-18],wName:'주포',rate:45},truck:{name:'노획 트럭',hp:70,speed:2.8,mount:[-12,-22],wName:'기관총',rate:6}};
 function showBanner(t,f){$('gwBanner').textContent=t;$('gwBanner').classList.remove('hidden');S.gwT=f;}
@@ -103,7 +103,7 @@ function findBoard(x,y,air){let best=null,bd=60;for(const e of ents){if(e.dead)c
 function boardFrom(n){const e=n.e;let v;e.dead=true;
   if(e.type==='vehicle'){v=addEnt(new Rover(e.tank?'tank':'truck',e.gx,e.dir,1));S.score+=100;S.hijacks++;popText(e.x,e.y-30,'탈취 +100','#7dff9a');if(e.tank)medal('tank');radio('foe',pick(['전차를 뺏겼다! 저 녀석 막아!','우리 차량이 탈취당했다!']),'hijackv',20);}
   else if(e.type==='parked')v=addEnt(new Rover(e.vt,e.gx,e.face,e.hpF));
-  else{v=addEnt(new Player(e.spec,{x:e.x,y:groundY(e.x)-28,angle:e.face>0?-0.45:Math.PI+0.45,hpFrac:e.hpF}));if(!e.own){S.hijacks++;S.score+=100;popText(e.x,e.y-30,'탈취 +100','#7dff9a');unlockPlane(e.spec.id==='capA'?'biplane':'shark');radio('foe','추락한 아군기를 적이 몰고 간다!','hijackp',20);}}
+  else{v=addEnt(new Player(e.spec,{x:e.x,y:groundY(e.x)-28,angle:e.face>0?-0.45:Math.PI+0.45,hpFrac:e.hpF}));if(!e.own){S.hijacks++;S.score+=100;popText(e.x,e.y-30,'탈취 +100','#7dff9a');if(e.spec.id!=='capC')unlockPlane(e.spec.id==='capA'?'biplane':'shark');radio('foe','추락한 아군기를 적이 몰고 간다!','hijackp',20);}}
   pilot=v;player=v;if(gunner.solo)gunner.enter(v);else gunner.attach(v,false);S.reorder=true;
   toast(v.type==='rover'?(S.two?`${v.spec.name} 탑승 — 1P 운전(A·D 이동, W·S 포신, Space 발사), 2P는 위에서 사격 · 1P Shift 또는 2P ↑로 내리기`:document.body.classList.contains('touch')?`${v.spec.name} 탑승 — 조이스틱 이동·포신, 발사 버튼, 특수 버튼으로 내리기`:`${v.spec.name} 탑승 — ←→ 이동, ↑↓ 포신, Space 발사, Shift(또는 K)로 내리기`):`${v.spec.name} 이륙!${S.two?' 1P가 조종합니다':''}`,'good');sfx('pickup');}
 function exitRover(r){r.dead=true;r.alive=false;addEnt(new Parked(r.vt,r.gx,r.face,r.hp/r.spec.hp));pilot=null;player=gunner;gunner.detach(true,true);gunner.pl=null;toast('탈것에서 내렸습니다 — 점프해서 다시 탈 수 있어요');}

@@ -56,7 +56,7 @@ function skyTarget(g){let best=null,bd=1e9;for(const e of ents){if(e.dead||e.typ
 function skyjack(g,e){e.dead=true;award(e);const sc=Math.round(300*DF().score);S.score+=sc;S.skyjacks++;popText(e.x,e.y-44,`공중 탈취 +${sc}`,'#7df9ff');
   const w=addEnt(new Wingman(CAPTURED[e.v],{x:e.x,y:e.y,angle:e.angle,hpFrac:clamp(e.hp/30,0.5,1)}));w.speed=Math.max(w.speed,e.speed||4);
   g.pl=w;Object.assign(g,{state:'pilot',kinematic:true,gScale:0,ind:null});g.body.isSensor=true;g.body.collisionFilter.mask=0;S.reorder=true;
-  unlockPlane(e.v==='A'?'biplane':'shark');medal('skyjack');stat('skyjacks');sfx('pickup');
+  if(e.v!=='C')unlockPlane(e.v==='A'?'biplane':'shark');medal('skyjack');stat('skyjacks');sfx('pickup');
   toast('2P 공중 탈취! 2P: ←→ 회전 · Enter 사격 · 1P 가까이에서 ↑ 돌아가기','good');
   radio('foe',pick(['아군기가 탈취당했다! 저 스틱맨을 잡아!','뭐야, 사람이 날아서 옮겨 탔어?!']),'skyjack',20,1);}
 class Wingman extends Player{ // 2P가 조종하는 탈취기 (화면 밖으로는 못 나간다)
@@ -101,7 +101,7 @@ function drawPre(ctx){for(const e of ents){if(e.type!=='tanker'||e.dead)continue
   ctx.strokeStyle='#d9dde3';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(bx-e.dir*4,by,5,10,0,0,6.283);ctx.stroke();ctx.fillStyle='rgba(125,255,154,0.35)';ctx.beginPath();ctx.arc(bx,by,4,0,6.283);ctx.fill();}}
 function label(ctx,txt,x,y,col){ctx.font='700 13px "Noto Sans KR",sans-serif';const w=ctx.measureText(txt).width+16;ctx.fillStyle='rgba(26,32,20,0.85)';ctx.fillRect(x-w/2,y-11,w,22);
   ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.strokeRect(x-w/2,y-11,w,22);ctx.fillStyle='#f4f1e6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+1);}
-function drawHints(ctx){
+function drawHints(ctx){drawBeams(ctx);drawLaserCharge(ctx);
   for(const e of ents){if(e.type!=='tanker'||e.dead||e.state!=='hold'||!(e.near||e.prog>0))continue;const bx=e.bx-camX,by=e.by-camY;
     ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,0.45)';ctx.beginPath();ctx.arc(bx,by,22,0,6.283);ctx.stroke();
     ctx.strokeStyle=e.lock?'#7dff9a':'rgba(125,255,154,0.6)';ctx.beginPath();ctx.arc(bx,by,22,-Math.PI/2,-Math.PI/2+6.283*e.prog/120);ctx.stroke();

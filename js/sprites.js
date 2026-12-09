@@ -67,6 +67,23 @@ function buildTrooper(){
   g.chute=[can,...ln];return g;}
 const CARGO_MAP={'#6e7652':'#7f97b3','#4b5139':'#4f6683','#59603f':'#6a83a1'};
 function buildCargo(){return recolor(buildTransport(),CARGO_MAP);}
+// 레이저 전투기 프리즘 (흰 기체 + 보라 줄 + 기수의 레이저 발사구)
+function buildPrism(){const b='#eef0f6',d='#8a8fa8',a='#9b5cff',c='#5df2ff';return grp([
+  P('M -22 -4 L -40 -24 L -30 -24 L -10 -5 Z',a),
+  P('M 44 0 C 36 -5 26 -8 12 -8 L -22 -7 C -32 -6 -38 -4 -40 -3 L -40 4 C -32 5 -22 6 -10 7 L 20 7 C 32 6 40 3 44 0 Z',b),
+  P('M 14 2 L -14 18 L -26 18 L -4 2 Z',d),P('M 10 -2 L -10 -14 L -18 -14 L -4 -2 Z','#b9bdd0'),
+  P('M 20 -6 C 16 -11 9 -12 4 -12 L 2 -6 Z','#33465a',{stroke:'#1d2a36',strokeWidth:1}),R(-32,-1,50,2,a),
+  P('M 42 -2 L 52 -3 L 52 3 L 42 2 Z',d),C(53,0,3.2,c),R(-45,-3,5,6,'#55596a')],110,50);}
+// 적 스위프트 (빠른 제트 적기)
+const ESWIFT_MAP={'#cdd8e4':'#4a4f5a','#7f93a8':'#2b2f37','#1fb5a5':'#e5392b'};
+function buildEnemySwift(){return recolor(buildSwift(),ESWIFT_MAP);}
+// 레이저 보스 스펙터
+function buildSpecterHull(){const b='#2b2f3a',d='#1d2029',g='#9b5cff',c='#5df2ff';return grp([
+  P('M -70 -18 L -128 -72 L -108 -74 L -40 -22 Z',d),P('M 60 -8 L -30 -58 L -70 -58 L -16 -12 Z','#343947'),
+  P('M 172 4 L 124 -14 L 40 -24 L -84 -22 L -152 -12 L -168 0 L -152 10 L -84 18 L 40 20 L 124 16 Z',b),
+  P('M 64 6 L -40 70 L -84 70 L -22 10 Z',d),R(-130,-3,262,3,g),R(-60,60,40,3,g),R(-50,-55,40,3,g),
+  P('M 126 -12 L 156 -3 L 126 2 Z',c,{opacity:0.85}),P('M 172 4 L 186 2 L 186 6 Z',d)],380,160);}
+const buildEmitter=r=>grp([C(0,0,r,'#1d2029'),C(0,0,r*0.68,'#3a2a55'),C(0,0,r*0.4,'#e2c8ff'),C(-r*0.15,-r*0.15,r*0.14,'#ffffff')],r*2+4,r*2+4);
 function buildGoldPlane(){return recolor(buildFighterB(),GOLD_MAP);}
 function buildTank(w,fr,nb){const h=w?'#3a3a36':'#6b7a3c',d=w?'#262624':'#4b5629',t=w?'#1d1d1d':'#2e2e2e';
   const o=[R(-34,2,68,12,t,{rx:6,ry:6})];for(let i=0;i<6;i++)o.push(C(-26+i*10.4,8,4,w?'#333':'#5a5a5a'));
@@ -157,6 +174,13 @@ const BOSSES=[
   {k:'engine',n:'엔진 2',x:46,y:10,w:50,h:18,hp:100,sc:150,b:buildNacelle,opt:true},
   {k:'engine',n:'엔진 3',x:-4,y:14,w:50,h:18,hp:100,sc:150,b:buildNacelle,opt:true},
   {k:'core',n:'조종석',x:172,y:-4,w:60,h:44,hp:275,sc:2800}]},
+ {id:'specter',name:'레이저 전투기 스펙터',spd:0.9,body:[300,36,0,0],alt:[950,1200],w:340,h:150,build:buildSpecterHull,parts:[
+  {k:'laser',n:'주포 레이저',x:150,y:10,w:34,h:28,hp:200,sc:400,b:()=>buildEmitter(13),cd:330,warm:70,dur:80,len:1300,bw:12,dmg:9,sweep:0.007},
+  {k:'laser',n:'아래 날개 레이저',x:-34,y:54,w:26,h:22,hp:110,sc:250,b:()=>buildEmitter(9),cd:270,warm:45,dur:45,len:800,bw:6,dmg:6,sweep:0.012,delay:90},
+  {k:'laser',n:'위 날개 레이저',x:-14,y:-46,w:26,h:22,hp:110,sc:250,b:()=>buildEmitter(9),cd:270,warm:45,dur:45,len:800,bw:6,dmg:6,sweep:0.012,delay:200},
+  {...T1,n:'꼬리 포탑',x:-112,y:-28,b:()=>buildBossTurret('#2b2f3a')},
+  {k:'engine',n:'플라스마 엔진',x:-170,y:0,w:36,h:26,hp:160,sc:250,b:buildNozzle,opt:true,fl:'#b98bff'},
+  {k:'core',n:'조종석',x:122,y:-12,w:56,h:24,hp:260,sc:3000}]},
 ];
 
 // ---------- plane specs ----------
@@ -164,6 +188,7 @@ const PLANES=[
  {id:'hawk',name:'블루호크',role:'밸런스형 프로펠러 전투기',hp:110,speed:6.0,turn:0.062,rate:6,bdmg:4,bspd:15,gun:'twin',nose:38,hit:[64,22],mount:[-14,-8],sp:'missile',spName:'유도 미사일',spDesc:'가까운 적을 쫓는 미사일 2발',spCD:360,st:[3,3,3,3],build:buildHawk,paint:['#3d7fd6','#25569c','#2f6ab8','#1d3f75']},
  {id:'bull',name:'아이언불',role:'중무장 전투폭격기',hp:170,speed:5.0,turn:0.047,rate:11,bdmg:14,bspd:13,gun:'cannon',nose:46,hit:[80,26],mount:[-16,-11],sp:'bomb',spName:'폭탄 투하',spDesc:'지상 표적을 쓸어버리는 폭탄 3발',spCD:300,st:[5,2,2,5],build:buildBull,paint:['#56713d','#38502a','#3f5a30']},
  {id:'swift',name:'스위프트',role:'경량 요격 제트기',hp:80,speed:7.2,turn:0.076,rate:4,bdmg:5,bspd:17,gun:'single',nose:40,hit:[62,20],mount:[-14,-7],sp:'boost',spName:'애프터버너',spDesc:'2.5초 동안 속도 75% 증가',spCD:420,st:[2,5,5,2],build:buildSwift,flame:true,paint:['#cdd8e4','#7f93a8','#1fb5a5']},
+ {id:'prism',name:'프리즘',role:'레이저 전투기 · 한 번 쏘고 잠깐 충전',hp:100,speed:6.2,turn:0.064,rate:70,bdmg:8,bspd:0,gun:'laser',nose:48,hit:[72,20],mount:[-14,-9],sp:'mega',spName:'메가 레이저',spDesc:'1.6초 동안 굵은 레이저를 쏜다',spCD:600,st:[3,4,3,5],build:buildPrism,paint:['#eef0f6','#8a8fa8','#9b5cff','#b9bdd0']},
  {id:'cargo',name:'펠리컨 수송기',role:'아군 수송기 · 위아래와 방향만 조종',hp:200,speed:4.3,turn:0.05,rate:7,bdmg:4,bspd:14,gun:'twin',nose:95,hit:[180,44],mount:[10,-30],sp:'para',spName:'공수 부대',spDesc:'아군 낙하산병 5명 투하 (내려오면서도 사격)',spCD:600,st:[5,1,1,3],build:buildCargo,level:true,card:0.95,paint:['#7f97b3','#4f6683','#6a83a1']},
  // 해금 기체: 메달·해금 조건을 채우면 고를 수 있다
  {id:'biplane',lock:'biplane',name:'노획 복엽기',role:'적에게서 빼앗은 곡예 복엽기',hp:95,speed:5.4,turn:0.074,rate:7,bdmg:5,bspd:13,gun:'twin',nose:34,hit:[64,22],mount:[-12,-10],sp:'boost',spName:'애프터버너',spDesc:'2.5초 동안 속도 75% 증가',spCD:400,st:[3,2,5,3],build:buildFighterA,paint:['#b83a2e','#7d2119']},

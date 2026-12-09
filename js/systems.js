@@ -1,7 +1,7 @@
 // 스카이 에이스 — 적 등장, 날씨, 하늘·오버레이 그리기, HUD, 소리
 'use strict';
 // ---------- spawning ----------
-function spawnFighter(){const side=Math.random()<0.5?-1:1;const x=player.x+side*(viewW*0.65+rand(100,400)),alt=clamp(-player.y+rand(-300,300),300,WARN_ALT-250);addEnt(new Fighter(x,-alt,side>0?Math.PI:0,Math.random()<0.45?'B':'A'));}
+function spawnFighter(){const side=Math.random()<0.5?-1:1;const x=player.x+side*(viewW*0.65+rand(100,400)),alt=clamp(-player.y+rand(-300,300),300,WARN_ALT-250);const r=Math.random();addEnt(new Fighter(x,-alt,side>0?Math.PI:0,S.level>=2&&r<0.25?'C':r<0.6?'A':'B'));}
 function spawner(){
   const Lv=S.level;if(S.kc)return;
   bossStep();const bossOn=!!S.boss;
@@ -149,6 +149,9 @@ function sfx(n){if(!AC||muted||S.mode==='menu')return;const now=performance.now(
     case 'jump':tone('sine',320,900,0.16,0.08);break;
     case 'siren1':tone('sawtooth',600,900,0.3,0.05);break;
     case 'chain':tone('sawtooth',220,880,0.4,0.07);nz(0.6,0.3,'lowpass',700,60);break;
+    case 'laser':tone('sawtooth',1900,500,0.22,0.07);tone('sine',2600,1200,0.18,0.05);nz(0.12,0.1,'highpass',3000,800);break;
+    case 'bigLaser':tone('sawtooth',300,900,0.5,0.09);tone('sine',1400,700,1.4,0.06);nz(1.4,0.12,'bandpass',2200,900);break;
+    case 'charge':tone('sine',300,1400,0.9,0.05);break;
     case 'rage':tone('sawtooth',110,55,0.8,0.12);tone('sawtooth',165,82,0.8,0.08);break;}}catch(e){}}
 function toggleMute(){muted=!muted;$('mBtn').textContent=muted?'무음':'음';applyVol();}
 function applyVol(){if(!AC)return;sfxBus.gain.value=0.43*SET.sfx;engBus.gain.value=0.3*SET.engine;master.gain.value=muted?0:1;applyMusVol();}
