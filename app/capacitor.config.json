@@ -1,0 +1,2 @@
+{ "appId": "io.github.hamure.skyace", "appName": "스카이 에이스", "webDir": "www", "backgroundColor": "#8ec5f0",
+  "android": { "allowMixedContent": false }, "server": { "androidScheme": "https" } }
