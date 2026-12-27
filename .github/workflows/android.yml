@@ -32,7 +32,25 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node test/android.cjs
       - name: 시험용 APK 및 테스트 빌드
         working-directory: app/android
-        run: bash gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
+        run: bash gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: APK 서명과 오프라인 파일 확인
+        working-directory: app/android
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          build_tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$build_tools" verify --verbose "$apk"
+          python3 - "$apk" <<'PY'
+          import sys, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              assert apk.testzip() is None
+              root = Path('../www')
+              files = [p for p in root.rglob('*') if p.is_file()]
+              assert any(p.suffix == '.woff2' for p in files)
+              for p in files:
+                  assert apk.read('assets/public/' + p.relative_to(root).as_posix()) == p.read_bytes(), p
+              print(f'OK: {len(files)} bundled web assets verified')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: skyace-android
