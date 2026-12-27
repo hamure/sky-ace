@@ -51,10 +51,14 @@ jobs:
                   assert apk.read('assets/public/' + p.relative_to(root).as_posix()) == p.read_bytes(), p
               print(f'OK: {len(files)} bundled web assets verified')
           PY
+          "$(dirname "$build_tools")/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'스카이 에이스: 비상탈출'" "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label-en:'Sky Ace: Bailout'" "$RUNNER_TEMP/badging.txt"
+          cp "$apk" "$RUNNER_TEMP/Sky-Ace-Bailout-debug.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: skyace-android
-          path: app/android/app/build/outputs/apk/debug/*.apk
+          path: ${{ runner.temp }}/Sky-Ace-Bailout-debug.apk
           if-no-files-found: error
       - name: 출시용 AAB (수동 실행 시에만 서명)
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

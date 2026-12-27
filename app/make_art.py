@@ -25,7 +25,7 @@ with sync_playwright() as p:
         Image.open(store/'icon-512.png').resize((s,s),Image.LANCZOS).save(dd/'ic_launcher.png')
         Image.open(store/'icon-512.png').resize((s,s),Image.LANCZOS).save(dd/'ic_launcher_round.png')
         shot(dd/'ic_launcher_foreground.png',f,f,plane(f/2,f/2,f/108*.155))
-    feat=bg(1024,500)+cloud(60,420,60)+cloud(760,90,44)+plane(745,265,.95)+'<g font-family="Noto Sans CJK KR,sans-serif" font-weight="900" fill="#fff" stroke="#14202e" stroke-width="10" paint-order="stroke"><text x="60" y="215" font-size="96">SKY ACE</text><text x="64" y="295" font-size="48">스카이 에이스</text></g>'
+    feat=bg(1024,500)+cloud(65,455,65)+cloud(788,86,43)+plane(750,275,1.04)+'<g font-family="Noto Sans CJK KR,Malgun Gothic,sans-serif" font-weight="900" fill="#fff" stroke="#122d4d" stroke-width="10" paint-order="stroke"><text x="58" y="183" font-size="62">스카이 에이스:</text><text x="55" y="300" font-size="106" fill="#ffda58">비상탈출</text><text x="65" y="370" font-family="Arial,sans-serif" font-weight="bold" font-style="italic" font-size="44" stroke-width="7">Sky Ace: Bailout</text></g>'
     shot(store/'feature-1024x500.png',1024,500,feat,False)
     for f in res.glob('drawable*/splash.png'):
         w,h=Image.open(f).size; shot(f,w,h,bg(w,h)+plane(w/2,h/2,min(w,h)/900),False)

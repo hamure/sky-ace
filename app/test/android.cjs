@@ -15,6 +15,8 @@ const path = require('node:path');
     page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()); });
     await page.context().setOffline(true);
     await page.goto(pathToFileURL(path.join(__dirname, '../www/index.html')).href);
+    assert.equal(await page.title(), '스카이 에이스: 비상탈출 (Sky Ace: Bailout)');
+    assert.equal(await page.locator('#menu h1 small').textContent(), 'Sky Ace: Bailout');
     const tap = id => page.locator('#' + id).tap();
     const center = async id => {
       const b = await page.locator('#' + id).boundingBox();

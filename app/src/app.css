@@ -22,8 +22,9 @@
   gap:clamp(6px,2.4vh,16px);padding:clamp(9px,3vh,20px);background:linear-gradient(115deg,#102d47fa,#081d33f5);
 }
 #menu .ttl {align-items:center;gap:8px;flex-wrap:nowrap}
-#menu h1 {font:italic 1000 clamp(23px,4vw,40px)/1 Arial,sans-serif;letter-spacing:-1.5px;white-space:nowrap;text-shadow:0 3px #97582d}
-#menu h1:before {content:'';display:inline-block;width:.58em;height:.69em;margin:0 .22em 0 .13em;transform:skew(-15deg);background:repeating-linear-gradient(90deg,#69ddff 0 20%,transparent 20% 36%)}
+#menu h1 {position:relative;font:900 clamp(18px,3.25vw,33px)/1.15 "Noto Sans KR",sans-serif;letter-spacing:-.055em;white-space:nowrap;text-shadow:0 2px #75471c}
+#menu h1 small {display:block;color:#a2e6ff;font:italic 900 clamp(11px,1.5vw,15px)/1.3 Arial,sans-serif;letter-spacing:.06em;text-shadow:none;margin-top:2px}
+#menu h1 small:before {content:'';display:inline-block;width:18px;height:9px;margin:0 6px 0 2px;transform:skew(-20deg);background:repeating-linear-gradient(90deg,#69ddff 0 3px,transparent 3px 6px)}
 #bestT {margin:0 auto 0 5px;font-size:13px;font-weight:700;white-space:nowrap}
 #menu .ttl .go {min-height:40px;font:700 14px "Noto Sans KR",sans-serif;border-radius:10px;padding:0 16px}
 #hangar {display:grid;grid-template-columns:1.65fr 1fr;gap:clamp(12px,2.5vw,30px);min-height:0}
@@ -83,10 +84,12 @@ button:active,.go:active {filter:brightness(1.2)}
   .brief {font-size:15px}
   #flight {gap:4px}
 }
+@media(max-width:530px) {#bestT {display:none}#menu h1 {margin-right:auto}}
 @media (orientation:portrait) {
   #menu>.card {height:auto;min-height:620px}
   #hangar {grid-template-columns:1fr;grid-template-rows:300px 1fr}
   #bestT {display:none}#menu h1 {margin-right:auto}
+  #menu .ttl {flex-wrap:wrap}
 }
 
 /* 계기판과 양손 조작 */

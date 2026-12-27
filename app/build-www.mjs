@@ -19,6 +19,9 @@ fs.writeFileSync(path.join(out,'vendor/fonts.css'),css);
 for(const f of ['app.css','controls.js','app.js','privacy.html']) copy(path.join(here,'src',f),f);
 let h=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const rep=(a,b)=>{ if(!a.test(h)) throw new Error('바꿀 곳을 못 찾음: '+a); h=h.replace(a,b); };
+rep(/<title>스카이 에이스<\/title>/, '<title>스카이 에이스: 비상탈출 (Sky Ace: Bailout)</title>');
+rep(/<h1 class="disp">SKY ACE<\/h1><span class="disp">창공의 에이스<\/span>/,
+  '<h1 class="disp">스카이 에이스: 비상탈출<small lang="en">Sky Ace: Bailout</small></h1>');
 rep(/<link rel="preconnect"[^>]*>\s*/,'');
 rep(/<link[^>]*fonts\.googleapis\.com\/css2[^>]*>/,'<link rel="stylesheet" href="vendor/fonts.css">');
 rep(/https:\/\/cdn\.jsdelivr\.net\/npm\/fabric@[^"]+/,'vendor/fabric.min.js');
