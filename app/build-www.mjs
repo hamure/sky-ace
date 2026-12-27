@@ -68,7 +68,27 @@ patch('systems.js', [
   ["S.two?k:(k==='↓'?'↓ / S':'↑ / W')", "'점프'"],
   ["'특수 버튼'", "'하차 버튼'"]
 ]);
+// 터치 방향을 기수에 직접 적용한다. 키보드, 실속, 지상 이동은 기존 경로를 사용한다.
+patch('entities.js', [
+  ['if(sp.level){', 'if(main && mobile.aim(this,K)){thr=mobile.throttle(K);} else if(sp.level){'],
+  // OWNER는 충돌/폭발 처리 시 발사체에서 복원된다. 하차 후 명중해도 유지된다.
+  ['const sv=byP&&player===gunner&&player.alive;', `const vehicleKill=OWNER?.type==='rover';
+    const sv=byP && !!CAPTURED[this.v] && (vehicleKill || (player===gunner && player.alive));`],
+  ['own:false,timed:true', 'own:false,timed:true,vehicleKill']
+]);
+patch('sprites.js', [
+  ['아군 수송기 · 위아래와 방향만 조종','아군 수송기 · 공수 부대 지원']
+]);
 patch('ground.js', [
+  ['timed:!!sv.timed,tl:300', 'timed:!!sv.timed,tl:sv.vehicleKill?1200:300'],
+  ['this.obj=o;const gy=groundY(x),a=slopeA(x);', `if(sv.vehicleKill) toast('적기 불시착! 20초 안에 기체 옆에서 점프해 탑승하세요','good');
+    this.obj=o;const gy=groundY(x),a=slopeA(x);`],
+  // 내려놓은 차량과 적기가 겹치면 먼저 적기에 탑승한다.
+  ['if(d<bd){bd=d;best={e,label:lab,key};}', `if(d>=60)continue;
+    const priority=e.type==='downed' && !e.own ? 1 : 0;
+    if(priority>(best?.priority??0) || (priority===(best?.priority??0) && d<bd)){
+      bd=d;best={e,label:lab,key,priority};
+    }`],
   ['발사 버튼, 특수 버튼으로 내리기','발사 버튼, 하차 버튼으로 내리기'],
   ['←→ 이동, ↑ 점프해서 탈것에 올라타기','좌우 이동 · 점프로 탈것에 탑승']
 ]);

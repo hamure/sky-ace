@@ -31,6 +31,23 @@ const mobile = (() => {
     $('knob').style.transform = 'translate(' + touch.x*radius + 'px,' + touch.y*radius + 'px)';
   }
 
+  function aim(plane, input) {
+    const magnitude = Math.hypot(input.tx, input.ty);
+    if (magnitude > 0) {
+      plane.angle = Math.atan2(input.ty, input.tx);
+      plane.face = Math.cos(plane.angle) < 0 ? -1 : 1;
+      return true;
+    }
+    // 스틱을 놓으면 수송기도 마지막 방향을 유지한다.
+    return !(input.l || input.r || input.u || input.d);
+  }
+
+  function throttle(input) {
+    const reach = Math.hypot(input.tx, input.ty);
+    if (reach === 0) return 0;
+    return reach > 0.8 ? 1 : reach < 0.35 ? -1 : 0;
+  }
+
   function bind(id) {
     const el = $(id);
     el.addEventListener('pointerdown', e => {
@@ -119,5 +136,5 @@ const mobile = (() => {
     resize();
     addEventListener('resize', resize);
   }
-  return { init, reset, configure, hud, tick };
+  return { aim, throttle, init, reset, configure, hud, tick };
 })();

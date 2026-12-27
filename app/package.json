@@ -1,6 +1,6 @@
 {
   "name": "skyace-app",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scripts": {
     "www": "node build-www.mjs",
     "sync": "node build-www.mjs && cap sync android"

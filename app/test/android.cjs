@@ -63,6 +63,12 @@ const path = require('node:path');
     await send('touchStart',[thumb]);
     await send('touchStart',[thumb,{...fire,id:2}]);
     await page.waitForFunction(() => touch.x > 0.2 && touch.fire);
+    // Drag through cardinal and diagonal directions while firing.
+    for (const [dx,dy] of [[0,-32],[-32,0],[24,24],[32,0]]) {
+      await send('touchMove',[{x:stick.x+dx,y:stick.y+dy,id:1},{...fire,id:2}]);
+      await page.waitForFunction(([dx,dy]) =>
+        Math.abs(wrapA(player.angle - Math.atan2(dy,dx))) < 0.06 && touch.fire,[dx,dy]);
+    }
     await send('touchCancel',[]);
     await page.waitForFunction(() => !touch.x && !touch.fire);
     await send('touchStart',[thumb,{...fire,id:2}]);
@@ -91,6 +97,36 @@ const path = require('node:path');
     await tap('rushBtn');
     await tap('startBtn');
     await page.waitForFunction(() => S.mode === 'play' && S.rush && S.nextBoss === 6);
+    // Use the real weapon, hit, crash and boarding paths for both vehicles.
+    for (const tank of [true,false]) {
+      const result = await page.evaluate(tank => {
+        startGame();
+        player.die();
+        const x = gunner.x;
+        boardFrom({e:{type:'vehicle',tank,gx:x,dir:1}});
+        const vehicle = player;
+        keys.f = true;
+        step();
+        keys.f = false;
+        const shot = ents.find(e => e.owner === vehicle && e.kind === (tank?'ptshell':'pshot'));
+        if (!shot) throw Error('Missing vehicle projectile');
+        if (!tank) exitRover(vehicle);
+        const enemy = addEnt(new Fighter(x,groundY(x)-110,0,tank?'A':'C'));
+        enemy.hp = 1;
+        shot.x = enemy.x;
+        shot.y = enemy.y;
+        hit(shot,enemy);
+        const wreck = ents.find(e => !e.dead && e.kind==='wreck' && e.salv);
+        if (!wreck) throw Error('Missing falling fighter');
+        for (let i=0;i<200 && !wreck.dead;i++) step();
+        if (tank) exitRover(vehicle);
+        const target = findBoard(x,groundY(x)-26,true);
+        if (target?.e.type !== 'downed') throw Error('No aircraft to board');
+        boardFrom(target);
+        return [player.spec.id,player.hp,Math.round(player.spec.hp/2),target.e.tl,player instanceof Player];
+      },tank);
+      assert.deepEqual(result,[tank?'capA':'capC',result[2],result[2],1200,true]);
+    }
     assert.deepEqual(errors, []);
     console.log('OK: offline startup, 5 viewports, hangar, controls, pause, audio lifecycle, items, records, restart');
   } finally {
