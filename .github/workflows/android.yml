@@ -1,38 +1,63 @@
 name: 안드로이드 앱 빌드
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'js/**'
+      - 'index.html'
+      - '.github/workflows/android.yml'
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - name: 웹 파일 넣기
+      - name: 오프라인 게임과 Android 프로젝트 동기화
         working-directory: app
         run: npm ci --ignore-scripts && npm run sync
-      - name: 시험용 APK
+      - name: 터치 및 화면 회귀 테스트
+        working-directory: app
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts playwright-core@1.55.0
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node test/android.cjs
+      - name: 시험용 APK 및 테스트 빌드
         working-directory: app/android
-        run: ./gradlew assembleDebug
-      - name: 출시용 AAB (서명키가 있을 때)
-        if: env.KEYSTORE_B64 != ''
+        run: bash gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skyace-android
+          path: app/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: 출시용 AAB (수동 실행 시에만 서명)
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         working-directory: app/android
         env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if grep -q '\[연락 이메일\]\|\[개발자 이름\]' ../src/privacy.html; then echo "::error::개인정보처리방침의 이름·이메일을 먼저 채우세요"; exit 1; fi
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          KEYSTORE_FILE="$RUNNER_TEMP/upload.jks" VERSION_CODE=${{ github.run_number }} ./gradlew bundleRelease
+          if [ -z "$KEYSTORE_B64" ]; then echo "시험용 APK만 생성했습니다."; exit 0; fi
+          if grep -q '\[연락 이메일\]\|\[개발자 이름\]' ../src/privacy.html ../../privacy.html; then
+            echo "::error::개인정보처리방침에 이름·이메일을 먼저 채우세요"
+            exit 1
+          fi
+          trap 'rm -f "$RUNNER_TEMP/upload.jks"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          KEYSTORE_FILE="$RUNNER_TEMP/upload.jks" VERSION_CODE=$((GITHUB_RUN_NUMBER+1)) bash gradlew bundleRelease
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         with:
-          name: skyace-android
-          path: |
-            app/android/app/build/outputs/apk/debug/*.apk
-            app/android/app/build/outputs/bundle/release/*.aab
+          name: skyace-play
+          path: app/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: ignore

@@ -21,6 +21,12 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
 
-        assertEquals("com.getcapacitor.app", appContext.getPackageName());
+        assertEquals("io.github.hamure.skyace", appContext.getPackageName());
+        for (String path : new String[]{"index.html", "app.js", "controls.js",
+                "vendor/fabric.min.js", "vendor/matter.min.js", "vendor/fonts.css"}) {
+            try (java.io.InputStream asset = appContext.getAssets().open("public/" + path)) {
+                assertTrue(path, asset.read() >= 0);
+            }
+        }
     }
 }
