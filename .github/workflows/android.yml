@@ -60,6 +60,20 @@ jobs:
           name: skyace-android
           path: ${{ runner.temp }}/Sky-Ace-Bailout-debug.apk
           if-no-files-found: error
+      - name: 로컬 서명용 AAB 만들기
+        if: github.event_name == 'push'
+        working-directory: app/android
+        run: |
+          VERSION_CODE=$((GITHUB_RUN_NUMBER+1)) bash gradlew :app:bundleRelease
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          unzip -tq "$bundle"
+          cp "$bundle" "$RUNNER_TEMP/skyace-unsigned.aab"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: skyace-unsigned
+          path: ${{ runner.temp }}/skyace-unsigned.aab
+          if-no-files-found: error
       - name: 출시용 AAB (수동 실행 시에만 서명)
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         working-directory: app/android
