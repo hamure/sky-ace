@@ -1,0 +1,42 @@
+name: Web game build and browser tests
+on:
+  push:
+    branches: [main, refactor/arcade-modules]
+    paths: ['src/**', 'index.html', 'js/**', 'app/build-www.mjs', 'app/package*.json', 'tools/**', '.github/workflows/web-games.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify original formats and build standalone HTML
+        run: |
+          node tools/parts.cjs --check
+          npm ci --prefix app --ignore-scripts
+          node tools/build.cjs --check
+          node app/build-www.mjs
+      - name: Prepare browser and Korean fonts
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: node tools/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/*.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone
+          path: |
+            dist/SkyAce.html
+          if-no-files-found: error

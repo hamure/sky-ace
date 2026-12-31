@@ -1,0 +1,9 @@
+#touch{position:absolute;inset:auto 0 0 0;height:190px;pointer-events:none;display:none}
+body.touch.playing #touch{display:block}
+body.paused #touch{display:none!important}
+#stick{pointer-events:auto;position:absolute;left:22px;bottom:26px;width:130px;height:130px;border-radius:50%;background:rgba(26,32,20,.45);border:2px solid rgba(244,241,230,.35);touch-action:none}
+#knob{position:absolute;left:39px;top:39px;width:52px;height:52px;border-radius:50%;background:rgba(244,241,230,.75)}
+.tb{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.5);color:#fff;font:400 18px "Black Han Sans",sans-serif;touch-action:none;display:flex;align-items:center;justify-content:center}
+#tFire{right:24px;bottom:34px;width:92px;height:92px;background:rgba(229,57,43,.7)}
+#tItem{right:34px;bottom:140px;width:62px;height:62px;background:rgba(170,130,255,.78);font-size:14px}
+#tSp{right:128px;bottom:22px;width:66px;height:66px;background:rgba(242,194,48,.7);color:#2a2000;font-size:15px}

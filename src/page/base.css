@@ -1,0 +1,13 @@
+/* VOICE  occasion: a bright arcade dogfight
+   IDEA   a squadron briefing board: olive-drab panels, stencil yellow, signal red over a painted sky
+   PICTURE the live game world fills the whole screen (fields, hills, clouds, planes)
+   COLOUR sky blue + field green world; olive-black panels #1d2416, stencil yellow #f2c230, signal red #e5392b, cream ink #f4f1e6
+   TYPE   Black Han Sans for titles and numbers, Noto Sans KR for text
+   LAYOUT full-bleed canvas, HUD in the corners; menu is one centred briefing card, plane cards stack on phones */
+:root{color-scheme:dark;--panel:rgba(26,32,20,.82);--line:rgba(244,241,230,.16);--ink:#f4f1e6;--dim:#c9c6b4;--yel:#f2c230;--red:#e5392b;--grn:#7bd148}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#5aa9f0;color:var(--ink);font:15px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none}
+#c{position:absolute;inset:0;display:block;touch-action:none}
+.hidden{display:none!important}
+.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

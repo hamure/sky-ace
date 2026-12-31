@@ -1,0 +1,50 @@
+{
+  "index.html": [
+    "page/head.html",
+    "page/base.css",
+    "page/canvas.html",
+    "page/hud.css",
+    "page/hud.html",
+    "page/menu.css",
+    "page/menu.html",
+    "page/touch.css",
+    "page/scripts.html"
+  ],
+  "js/ground.js": [
+    "ground/gunner.js",
+    "ground/boarding.js",
+    "ground/items.js"
+  ],
+  "js/entities.js": [
+    "entities/shots.js",
+    "entities/player.js",
+    "entities/missiles.js",
+    "entities/aircraft.js",
+    "entities/ground.js",
+    "entities/debris.js"
+  ],
+  "js/systems.js": [
+    "systems/spawn.js",
+    "systems/weather.js",
+    "systems/sky.js",
+    "systems/hud.js",
+    "systems/audio.js"
+  ],
+  "js/sprites.js": [
+    "sprites/planes.js",
+    "sprites/enemies.js",
+    "sprites/vehicles.js",
+    "sprites/boss-art.js",
+    "sprites/boss-specs.js",
+    "sprites/plane-specs.js"
+  ],
+  "js/ui.js": [
+    "ui/menu.js",
+    "ui/flow.js",
+    "ui/loop.js",
+    "ui/settings.js",
+    "ui/ranking.js",
+    "ui/input.js",
+    "ui/boot.js"
+  ]
+}

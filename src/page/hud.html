@@ -1,0 +1,32 @@
+</style>
+<div id="hud" class="hidden">
+  <div id="hurt"></div>
+  <div id="lbox"></div>
+  <div class="pnl" id="hTL">
+    <div id="hName" class="disp">블루호크</div>
+    <div class="bar" id="hpBar"><i></i><span id="hpT">110 / 110</span></div>
+    <div class="bar" id="spBar"><i></i><span id="spT">유도 미사일 준비</span></div>
+    <div class="bar" id="btBar"><i></i><span id="btT">불릿타임 0%</span></div>
+    <div id="itemT">아이템: 없음</div>
+  </div>
+  <div class="pnl hidden" id="hP2"><div class="p2n disp">2P 사수<small id="p2S">탑승 중</small></div><div class="bar" id="gripBar"><i></i><span id="gripT">균형 100</span></div></div>
+  <div class="pnl" id="hP2v"><div id="v2Name" class="disp">2P</div><div class="bar"><i id="v2Hp"></i><span id="v2HpT"></span></div><div class="bar" id="v2Sp"><i></i><span id="v2SpT"></span></div></div>
+  <div class="pnl" id="hTC"><div id="hScore" class="disp">0</div><div id="hSub">웨이브 1 · 0:00 · 격추 0</div><div id="combo" class="hidden"><b id="cbN">0</b>콤보<em id="cbM">×1</em><div class="cbb"><i id="cbBar"></i></div></div></div>
+  <div class="pnl" id="hTR"><div id="wName">맑음</div><div id="wBar"><i></i></div></div>
+  <div class="pnl" id="hMs"><div class="msT">이번 판 임무</div><ul class="msl" id="msList"></ul></div>
+  <div class="pnl hidden" id="radio" aria-live="polite"><div class="rh"><b id="radioWho"></b><span id="radioRole"></span></div><div id="radioTx"></div></div>
+  <button class="tbtn" id="pBtn" type="button" aria-label="일시정지">II</button>
+  <button class="tbtn" id="mBtn" type="button" aria-label="소리">음</button>
+  <div id="altG"><div id="altM"></div><div class="alab" style="bottom:88.9%">실속 2400m</div><div class="alab" style="bottom:70.4%">경고 1900m</div><div class="alab" style="bottom:50%">구름</div><div class="alab" id="altT" style="bottom:0">0m</div></div>
+  <div class="pnl" id="hBL">속도 0 km/h</div>
+  <div id="toasts"></div>
+  <div class="pnl hidden" id="bossHud"><div class="bn"><b id="bName" class="disp"></b><span id="bSub"></span></div><div class="bar" id="bBar"><i></i></div><div id="bChips"></div></div>
+  <div id="bossWarn" class="disp hidden"><span id="bossWarnT">경고!</span></div>
+  <div id="gwBanner" class="disp hidden">육지전 돌입!</div>
+  <div id="stall" class="disp hidden">실속! 조종 불가</div>
+  <div id="callout" class="disp hidden"></div>
+  <div id="keybar" class="pnl hidden" aria-live="off"></div>
+  <canvas id="cvOut" width="1280" height="720" aria-label="상대 화면"></canvas><div id="cvOutL">상대 화면</div>
+</div>
+
+<style>
