@@ -1,6 +1,6 @@
 # 스카이 에이스 (SKY ACE)
 
-Fabric.js(렌더링)와 Matter.js(물리)로 만든 횡스크롤 2D 전투기 게임. v8부터 `index.html` + `js/` 폴더의 스크립트 15개로 나뉘어 있다 (v7까지는 HTML 파일 하나).
+Fabric.js와 Matter.js 기반 횡스크롤 전투기 게임입니다. 웹판은 index.html과 js/의 스크립트 20개를 사용합니다. 단일 HTML 만들기와 기능별 수정 경로는 [PROJECT.md](./PROJECT.md)를 참고하세요.
 
 - 플레이(claude.ai 아티팩트): https://claude.ai/artifact/G477eWqgTRzCeaTE6NjiCy
 - 로컬 실행: 저장소 폴더째 받아서 `index.html`을 브라우저로 열면 된다 (`js/` 폴더가 같이 있어야 함). 라이브러리를 CDN(jsdelivr)에서 불러오므로 인터넷 연결이 필요하다.
